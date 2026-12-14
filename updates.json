@@ -1,0 +1,74 @@
+[
+  {
+    "id": "arena",
+    "href": "#arena",
+    "title": "三块缓冲，能不能共用一片 SRAM？",
+    "area": "编译器与静态资源规划",
+    "letter": "E",
+    "date": "2026-12-14",
+    "keywords": "内存管理 SRAM 生存期 分配 内存池 图着色 Tensor Arena 代码生成"
+  },
+  {
+    "id": "reclaim",
+    "href": "#reclaim",
+    "title": "中断还在读，旧参数块何时能回收？",
+    "area": "高级并发与内存模型",
+    "letter": "F",
+    "date": "2026-12-14",
+    "keywords": "读复制更新 RCU 并发 中断 读者 QSBR 纪元 内存屏障"
+  },
+  {
+    "id": "clock",
+    "href": "#clock",
+    "title": "两颗 MCU 的时间戳差了多少？",
+    "area": "分布式嵌入式系统",
+    "letter": "G",
+    "date": "2026-12-14",
+    "keywords": "多处理器 共享内存 AMP RPMsg 时钟同步 时间戳 漂移"
+  },
+  {
+    "id": "isolate",
+    "href": "#isolate",
+    "title": "给算法一片内存，怎样划清权限？",
+    "area": "操作系统内核与软件隔离",
+    "letter": "A",
+    "date": "2026-12-14",
+    "keywords": "MPU Tock 最小权限 CHERIoT 操作系统 内核 进程隔离"
+  },
+  {
+    "id": "replay",
+    "href": "#replay",
+    "title": "同一段输入，为什么模型复现不了？",
+    "area": "运行时诊断与边缘计算",
+    "letter": "H",
+    "date": "2026-12-14",
+    "keywords": "TinyML 边缘推理 回放 日志 追踪 算子注册"
+  },
+  {
+    "id": "check",
+    "href": "#check",
+    "title": "迟到的确认，能让新请求误通过吗？",
+    "area": "形式化验证与程序正确性",
+    "letter": "D",
+    "date": "2026-12-14",
+    "keywords": "有界模型检查 CBMC 不变量 协议 安全性 活性"
+  },
+  {
+    "id": "logical",
+    "href": "#logical",
+    "title": "同时到达的事件，谁该先被看见？",
+    "area": "确定性计算与响应式编程",
+    "letter": "C",
+    "date": "2026-12-14",
+    "keywords": "同步反应式 调度 逻辑时间 Lingua Franca 反应器 因果"
+  },
+  {
+    "id": "budget",
+    "href": "#budget",
+    "title": "给插件一笔预算，能按时交还 CPU 吗？",
+    "area": "虚拟机与动态运行时",
+    "letter": "B",
+    "date": "2026-12-14",
+    "keywords": "解释器 字节码 eBPF 预算 沙箱 uBPF 动态模块"
+  }
+]
