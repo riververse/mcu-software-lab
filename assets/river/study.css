@@ -1,0 +1,44 @@
+/* 控件沿用读者页的字号和颜色。限定选择器，避免课程按钮与表格规则污染。 */
+.rv-slot,.rv-study{grid-column:1/-1;min-width:0;max-width:100%}
+body .rv-study{--rv-mark:#146459;--rv-bg:#e3f1e9;--rv-txt:#29454b;--rv-edge:#c4d6d2;
+  display:block;width:100%;box-sizing:border-box;margin:18px auto 14px;padding:10px 0 0;border-top:1px solid var(--rv-edge);font:14px/1.6 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;letter-spacing:normal;text-align:left;clear:both}
+body .rv-study [hidden]{display:none!important}
+body .rv-study .rv-line{display:flex;align-items:center;flex-flow:row wrap;gap:4px 8px;margin:0}
+body .rv-study .rv-line :is(button,a){appearance:none;position:static;display:inline-flex;align-items:center;justify-content:center;flex:0 1 auto;width:auto;max-width:100%;height:auto;min-height:38px;min-width:0;padding:6px 11px;margin:0;box-sizing:border-box;background:transparent;border:1px solid var(--rv-edge);border-radius:5px;color:var(--rv-txt);box-shadow:none;cursor:pointer;font:inherit;font-weight:500;line-height:1.5;text-decoration:none;letter-spacing:0}
+body .rv-study .rv-line a{margin-left:auto;border-color:transparent;color:var(--rv-mark);padding-inline:0}
+body .rv-study .rv-line :is(a,button)::after{content:none}
+body .rv-study .rv-line button:is(:hover,:focus-visible){border-color:var(--rv-mark);color:var(--rv-mark);background:var(--rv-bg)}
+body .rv-study .rv-line button:is([aria-pressed=true],[aria-expanded=true],.rv-pending),body .rv-study .rv-edit button:first-child{border-color:var(--rv-mark);background:var(--rv-mark);color:white}
+body .rv-study .rv-edit{max-width:730px;margin:12px 0;display:grid;gap:10px;color:var(--rv-txt)}
+body .rv-study .rv-edit label{display:block;color:inherit;font:inherit;letter-spacing:0;margin:0;padding:0}
+body .rv-study .rv-edit textarea{display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;font:16px/1.6 system-ui,sans-serif;margin:5px 0 0;padding:9px;color:#1a363e;background:#fffefa;border:1px solid #92aaa7;border-radius:4px;resize:vertical}
+body .rv-study .rv-edit small,body .rv-study .rv-msg{font:13px/1.6 system-ui,sans-serif;color:var(--rv-mark)}
+body .rv-study .rv-msg:not(:empty){display:block;margin-top:5px}
+body .rv-study :focus-visible{outline:2px solid currentColor;outline-offset:2px}
+body .article-paper .rv-study{max-width:720px}
+body #main>.rv-study{width:min(92%,920px)}
+body .wave-background>.rv-study{width:min(92%,1120px)}
+body .rv-study .rv-caption{display:block;color:var(--rv-mark);font-size:13px;margin-block:0 6px}
+body .task details .rv-study,body .task details .rv-study div{background:transparent;border-left:0;padding-inline:0}
+body .task details .rv-study div{padding-block:0;margin-block:0}
+body .task details .rv-study .rv-edit{margin-block:12px}
+:root[data-theme=dark] body .rv-study{--rv-mark:#98dabb;--rv-edge:#44605b;--rv-txt:#e7f2ee;--rv-bg:#254d40}
+:root[data-theme=dark] body .rv-study .rv-line button:is([aria-pressed=true],[aria-expanded=true],.rv-pending),:root[data-theme=dark] body .rv-study .rv-edit button:first-child{color:#0b3027}
+@media(max-width:650px){body .rv-study .rv-line{gap:5px}body .rv-study .rv-line :is(a,button){padding:6px 9px;min-height:42px}body .rv-study .rv-line a{padding-inline:2px}}
+@media(prefers-reduced-motion:no-preference){body .rv-study button{transition:background-color .22s,color .22s,border-color .22s}body .rv-study .rv-edit{animation:rv-unfold .24s ease-out}@keyframes rv-unfold{from{opacity:.35;transform:translateY(-3px)}}}
+@media print{.rv-study{display:none!important}}
+/* 自评栏在不同网站的正文宽度不一。窄栏优先保留完整动词和触摸面积。 */
+body .rv-study{container-type:inline-size}
+body .rv-study .rv-line :is(.rv-check,.rv-retry,.rv-question){gap:6px;border-radius:7px}
+body .rv-study .rv-line :is(.rv-check,.rv-retry,.rv-question)::before{
+  content:"";display:block;flex:none;position:static;width:16px;height:16px;background:currentColor;mask:var(--rv-icon) center/contain no-repeat}
+.rv-check{--rv-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.65' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='8.2'/%3E%3Cpath d='m6 10 3 3 5-6'/%3E%3C/svg%3E")}
+.rv-retry{--rv-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9a7 7 0 1 1 1 5M3 4v5h5'/%3E%3C/svg%3E")}
+.rv-question{--rv-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 4q0-2 2-2h12q2 0 2 2v9q0 2-2 2H9l-5 3v-3q-2 0-2-2zM6 7h8M6 10h4'/%3E%3C/svg%3E")}
+@container (max-width:325px){body .rv-study .rv-line :is(.rv-check,.rv-retry,.rv-question)::before{display:none}}
+@media(prefers-reduced-motion:no-preference){
+  body .rv-study .rv-check[aria-pressed=true]::before{animation:rv-confirm .34s cubic-bezier(.22,1,.36,1)}
+  body .rv-study .rv-retry[aria-pressed=true]::before{animation:rv-repeat .38s cubic-bezier(.22,1,.36,1)}
+  @keyframes rv-confirm{0%{transform:scale(.65)}55%{transform:scale(1.17)}}
+  @keyframes rv-repeat{from{transform:rotate(-115deg)}}
+}

@@ -1,0 +1,48 @@
+/* 同一交互，沿用每本刊物的墨色。只作用于新增按钮和展开层。 */
+html[data-river-site] { --rv-accent: #106957; --rv-tint: #e0efe8 }
+html[data-river-site="culinary-learning-lab"] { --rv-accent: #982f1f; --rv-tint: #f9e7db }
+html[data-river-site="photography-learning-lab"] { --rv-accent: #7e4c0b; --rv-tint: #faedcd }
+header .rv-site-switch {
+  display: inline-grid; place-items: center; flex: 0 0 36px; height: 40px;
+  border: 0; border-radius: 7px; padding: 0; margin: 0; cursor: pointer;
+  color: inherit; background: transparent;
+}
+header .rv-site-switch:is(:hover,[aria-expanded=true]) { background: color-mix(in srgb,currentColor 9%,transparent) }
+header .rv-site-switch svg,header .rv-destinations svg {
+  fill: none; stroke: currentColor; stroke-width: 1.85; stroke-linejoin: round;
+  stroke-linecap: round; width: 18px; height: 18px; display: block;
+}
+header .rv-site-switch[aria-expanded=true] svg { transform: rotate(180deg) }
+header .rv-destinations[hidden] { display: none }
+header .rv-destinations {
+  position: fixed; z-index: 101; box-sizing: border-box; display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px;
+  width: min(352px,calc(100vw - 20px)); padding: 9px; margin: 0;
+  overflow-y: auto; overscroll-behavior: contain; border-radius: 12px;
+  color: #292e2a; background: #fffcf4; border: 1px solid #343b342b;
+  box-shadow: 0 10px 32px #08141e2b,0 2px 6px #08141e14;
+  font: 500 14px/1.45 system-ui,"Microsoft YaHei",sans-serif;
+  text-align: left; letter-spacing: normal;
+}
+header .rv-destinations > a {
+  display: flex; gap: 9px; align-items: center; padding: 8px 10px; min-height: 44px;
+  border-radius: 6px; color: inherit; text-decoration: none;
+}
+header .rv-destinations > a:is(:hover,:focus-visible) { background: #ecece6; color: var(--rv-accent) }
+header .rv-destinations > a[aria-current] { background: var(--rv-tint); color: var(--rv-accent); font-weight: 700 }
+header .rv-destinations > a:focus-visible { outline: 2px solid var(--rv-accent); outline-offset: 0 }
+header .rv-site-switch + .rv-destinations + :is(.word,.brand,.name) { margin-left: 4px }
+@media (max-width: 405px) {
+  header .rv-site-switch { flex-basis: 33px }
+  header .rv-site-switch + .rv-destinations + :is(.word,.brand,.name) { margin-left: 1px; padding-left: 6px }
+}
+@media (max-width: 356px) {
+  html[data-river-site] header [data-river-home] svg { display: none }
+  header .rv-destinations > a { font-size: 13px; gap: 7px; padding-inline: 7px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  header .rv-site-switch svg { transition: transform .25s cubic-bezier(.2,.85,.26,1.2) }
+  header .rv-destinations { animation: rv-open-sites .21s cubic-bezier(.22,1,.36,1) both; transform-origin: 23% top }
+  @keyframes rv-open-sites { from { opacity: .3; transform: translateY(-5px) scale(.98) } }
+}
+@media print { header .rv-site-switch,header .rv-destinations { display: none } }

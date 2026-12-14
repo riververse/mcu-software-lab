@@ -1,32 +1,55 @@
-name: 发布学习站
+name: 检查并发布MCU 软件技术探索实验室
 on:
   push:
     branches: [main]
   workflow_dispatch:
+
+# 检查与部署分离。只有部署任务可请求 Pages 发布令牌。
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
   group: pages
   cancel-in-progress: false
+
 jobs:
-  pages:
+  check:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: 检查课程与静态资源
+        run: |
+          node test.cjs
+          for file in *.js assets/river/*.js; do node --check "$file"; done
+          test -s index.html
+          test -s 404.html
+          node -e "const rows=require('./updates.json'); if(!rows.length||rows.some(r=>!r.title||!r.id||!r.href||!r.date))process.exit(1)"
+      - uses: actions/configure-pages@v5
+      - name: 整理站点文件并保留资源相对路径
+        run: |
+          mkdir _site
+          cp -R index.html 404.html *.css *.js *.svg updates.json assets lab _site/
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - name: 检查公开首页和选题清单
-        run: |
-          test -s index.html
-          node -e "const rows=require('./updates.json'); if(!rows.length||rows.some(r=>!r.title||!r.id||!r.href||!r.date))process.exit(1)"
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v4
-        with:
-          path: .
       - uses: actions/deploy-pages@v4
         id: deploy

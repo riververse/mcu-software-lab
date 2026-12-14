@@ -272,7 +272,7 @@
     bench(c,'home','自由探索',d);
     if(focus)$(focus)?.focus({preventScroll:true});
     all('.plate').forEach(n=>n.classList.toggle('is-active',n.dataset.key===c.id));
-    const why=$('#reason');if(why)why.textContent=c.why;
+    const hint=$('#reason',desk);if(hint)hint.textContent=c.tryIt;
   }
   function move(node){
     node?.scrollIntoView({block:'start',behavior:reduced()?'instant':'smooth'});
@@ -292,14 +292,14 @@
   };
   const glyph=c=>'<svg class="glyph" viewBox="0 0 56 46" aria-hidden="true"><path d="'+symbols[c.id]+'"/></svg>';
   function map(c){
-    desk.innerHTML='<div class="recommend"><b>为什么选它</b><span id="reason">'+c.why+'</span></div>'+
+    desk.innerHTML='<div class="recommend"><b>先试一步</b><span id="reason">'+c.tryIt+'</span></div>'+
       '<section id="overview" tabindex="-1"><div class="map-head"><h2>知识地图</h2><span>08 个专题 · 08 份 C 实验</span><label class="lookup"><span>⌕</span><input type="search" aria-label="搜索软件专题" placeholder="搜技术或问题，如 RCU"></label></div>'+
-      '<div class="catalog">'+chapters.map(t=>'<a href="'+t.href+'" data-key="'+t.id+'" class="plate '+(c===t?'is-active':'')+'"><div class="mini"><svg viewBox="0 0 56 46" aria-hidden="true"><path d="'+symbols[t.id]+'"/></svg></div><div><span class="plate-id">'+t.letter+'　/　'+t.area+'</span><h3>'+t.title+'</h3></div>'+icon+'</a>').join('')+'</div><p id="no-match" hidden>换一个词试试，例如「内存」「回放」「时钟」。</p></section>'+
+      '<div class="catalog">'+chapters.map(t=>'<a href="'+t.href+'" data-key="'+t.id+'" class="plate '+(c===t?'is-active':'')+'"><div class="mini"><svg viewBox="0 0 56 46" aria-hidden="true"><path d="'+symbols[t.id]+'"/></svg></div><div><span class="plate-id">'+t.letter+'　/　'+t.area+'</span><h3>'+t.title+'</h3><p class="outcome"><span>'+t.scene+'</span> · '+t.ability+'</p></div>'+icon+'</a>').join('')+'</div><p id="no-match" hidden>换一个词试试，例如「内存」「回放」「时钟」。</p></section>'+
       '<section class="method" id="notes" tabindex="-1"><h2>实验说明</h2><div><p>先拖动图纸下的刻度，试着找出结果刚好改变的位置。进入专题后，可以沿着源码读原理，也可以先下载 C 文件复现实验。</p><p>所有图表均为教学计算。八份 C 程序可在主机独立运行，本页没有实机测量数据。只有本人主动自评才会改变学习状态。推荐优先处理疑问和重练，再考虑选题偏好与相邻专题。</p></div></section>';
     $('.lookup input').oninput=e=>{
       const term=e.target.value.trim().toLowerCase();
       const items=all('.plate');
-      items.forEach((n,i)=>n.hidden=![n.innerText,chapters[i].title,chapters[i].area,chapters[i].keywords].join(' ').toLowerCase().includes(term));
+      items.forEach((n,i)=>n.hidden=![n.textContent,chapters[i].keywords].join(' ').toLowerCase().includes(term));
       $('#no-match').hidden=items.some(n=>!n.hidden);
     };
     decorate();
@@ -325,14 +325,16 @@
       '<h3>预期输出节选</h3><pre class="stdout">'+safe(c.output)+'</pre>';
   }
   function detail(c){
-    const next=chapter(c.to);
+    // 主线沿用学习推荐的 to。另列一条可迁移到其他场景的练习，避免在互相关联的两篇之间往返。
+    const next=chapter(c.to),related=chapter(c.related[0]);
     const p=s=>'<p>'+s+'</p>';
     const list=[p(c.context),p(c.problem),p(c.why),c.principle.map(p).join(''),sourceLinks(c),p(c.port),practice(c),p(c.trade),p(c.test),p(c.interview),p(c.next)];
     desk.innerHTML='<div class="article-layout" id="reading-start" tabindex="-1"><aside><nav aria-label="专题目录"><strong>阅读路线</strong>'+
       sections.map((s,i)=>'<button data-part="'+i+'"><small>'+String(i+1).padStart(2,'0')+'</small>'+s+'</button>').join('')+'<a href="#map">← 返回地图</a></nav></aside>'+
       '<article><div class="status"><span>可运行的主机模型</span><span>开发板待实测</span>'+(c.id==='isolate'?'<span>能力隔离需专用硬件</span>':'')+'</div>'+
       list.map((html,i)=>'<section class="unit" tabindex="-1"><h2><small>'+String(i+1).padStart(2,'0')+'</small>'+sections[i]+'</h2>'+html+'</section>').join('')+
-      '<div data-river-lesson="'+c.title+'"></div><a class="follow" href="'+next.href+'"><span>继续研究 · '+next.area+'</span><b>'+next.title+'</b>'+icon+'</a></article></div>'+
+      '<div data-river-lesson="'+c.title+'"></div><a class="follow" href="'+next.href+'"><span>继续研究 · '+next.scene+'</span><b>'+next.title+'</b><p>'+c.bridge+'</p>'+icon+'</a>'+
+      '<a class="parallel" href="'+related.href+'"><span>换个场景</span><b>'+c.related[1]+'</b>'+icon+'</a></article></div>'+
       '<nav class="readnav" aria-label="阅读操作"><select aria-label="选择章节">'+sections.map((s,i)=>'<option value="'+i+'">'+(i+1)+'　'+s+'</option>').join('')+'</select><button id="back-top">回到推演 ↑</button><a href="#map">知识地图</a></nav>';
     const units=all('.unit'),buttons=all('[data-part]');
     const sync=i=>{

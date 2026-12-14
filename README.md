@@ -21,22 +21,35 @@
 
 ## 本地预览与检查
 
-站点是无构建依赖的静态页面。以仓库的上一级为静态服务器根目录，运行 `python -m http.server 8080 --bind 127.0.0.1`，打开 `http://127.0.0.1:8080/mcu-software-lab/`。
-
-在仓库内运行以下命令。模型检查只需 Node.js 18 以上，完整检查另需支持 C11 的 GCC，也可用环境变量 CC 指定兼容的编译器可执行文件。
+本仓库可以单独运行。使用 Python 3 提供本地 HTTP 服务，Node.js 22 用于检查，无需安装前端依赖。在仓库根目录运行以下命令。
 
 ```sh
 node test.cjs
-node test.cjs --cc
-gcc -std=c11 -Wall -Wextra lab/arena.c -o arena
-./arena
+python3 -m http.server 8080 --bind 127.0.0.1
 ```
 
-Windows PowerShell 可用 `.\arena.exe` 运行最后一步。测试遍历 155 个参数状态，检查专题目录、关键模型边界和源码链接结构。指定 `--cc` 时会把每个示例编译到系统临时目录并核对课程中的预期输出。没有执行上游代码，也没有自动验证任何真实板上的时延、隔离或安全属性。
+Windows 已安装 Python 启动器时，将 `python3` 换成 `py -3`。两种预览方式任选其一，切换前用 Ctrl+C 停止当前服务。
+
+| 启动服务的位置 | 首页 | 可直接刷新验证的内容 |
+| --- | --- | --- |
+| 仓库根目录 | [独立首页](http://127.0.0.1:8080/) | [SRAM 布局](http://127.0.0.1:8080/#arena) |
+| 仓库的上一级，文件夹名为 `mcu-software-lab` | [模拟 Pages 路径](http://127.0.0.1:8080/mcu-software-lab/) | [SRAM 布局](http://127.0.0.1:8080/mcu-software-lab/#arena) |
+
+网页通过 HTTP 读取 [lab/](lab/) 中的 C 源文件。直接双击 `index.html` 可能被浏览器阻止读取。默认检查覆盖 8 个专题、155 组模型状态、关键边界和源码引用。要同时核对 8 个 C 示例输出，可在有 GCC 的开发机运行 `node test.cjs --cc`，也可用环境变量 `CC` 指定兼容 C11 的编译器。示例编译在临时目录完成。
+
+单独复现缓冲实验可运行 `gcc -std=c11 -Wall -Wextra lab/arena.c -o arena`，然后执行 `./arena`，Windows PowerShell 使用 `.\arena.exe`。这些检查不验证实际板上的时延、隔离或安全属性。
+
+导航和学习记录脚本及样式都在本仓的 [assets/river/](assets/river/)。不需要另起总首页。学习记录只写入当前浏览器的本地存储，域名、协议或端口变化后使用各自的记录。清除站点数据会删除这些记录。
+
+## 独立部署到 GitHub Pages
+
+1. 在本仓库的 **Settings → Pages → Build and deployment** 中把 **Source** 设为 **GitHub Actions**。详见 [GitHub 自定义发布工作流](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)。
+2. 推送 `main` 或手动运行 [pages.yml](.github/workflows/pages.yml) 后，先运行测试并检查脚本和更新清单。检查通过才会部署 `_site/`，其中包含首页、错误页、站点脚本与样式、图标、`updates.json`、`assets/` 和 [lab/](lab/) 中的 C 文件。各仓库独立触发。
+3. 从工作流的部署结果打开 [项目站预期地址](https://riververse.github.io/mcu-software-lab/)，核对上表的直达页面。在站点地址末尾加 `missing/example.html`，检查 [404 页面](404.html) 能回到本站。Python 自带静态服务器不会自动套用自定义错误页，本地可直接打开 `404.html`。详见 [GitHub 的 404 配置](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-custom-404-page-for-your-github-pages-site)。
 
 ## 学习记录
 
-八个专题都可通过锚点直接打开。与总首页部署在同一域名时，`/signal-learning-lab/start/study.js` 和 `study.css` 在专题末尾提供学习反馈与本机记录。缺少共用文件时，本站的知识地图、交互图、源码查看和下载仍可独立使用。选题偏好保存在当前浏览器，清除站点数据将丢失。自评数据仅在本地使用，不向第三方发送。推荐依次考虑未解决问题、重练、读者选择、相邻专题和初始优先级。实验演示不自动标为掌握。
+八个专题都可通过锚点直接打开。选题偏好保存在当前浏览器，推荐依次考虑未解决问题、重练、读者选择、相邻专题和初始优先级。实验演示不自动标为掌握。
 
 ## 内容维护
 

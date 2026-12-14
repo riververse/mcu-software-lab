@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0d2236">
+  <title>404 · MCU 软件技术探索实验室</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#0d2236;color:#f1f6ee;font:17px/1.8 system-ui,sans-serif}
+    main{display:grid;align-content:center;justify-items:start;margin:auto;width:min(88%,39rem);padding:3rem 0;min-height:100vh;min-height:100svh}
+    small{font-weight:600;letter-spacing:.06em}
+    b{color:#9fddcb;font:700 clamp(5rem,18vw,9rem)/1 Georgia,serif;letter-spacing:-.04em;margin:2rem 0 1rem}
+    h1{font:700 clamp(1.6rem,5vw,2.45rem)/1.4 "Songti SC","SimSun",serif;margin:0;text-wrap:balance}
+    p{margin:.75rem 0 1.4rem}
+    nav{display:flex;gap:.8rem 1.5rem;align-items:center;flex-wrap:wrap}
+    a{color:#9fddcb;font-weight:600;text-underline-offset:.25em;padding:.5rem 0}
+    a:first-child{color:#0d2236;background:#9fddcb;text-decoration:none;padding:.5rem 1.15rem;border-radius:.35rem}
+    a:focus-visible{outline:3px solid #f1f6ee;outline-offset:4px}
+  </style>
+</head>
+<body>
+  <main>
+    <small>RIVER　/　MCU 软件技术探索实验室</small>
+    <b>404</b>
+    <h1>这一页没有对应的实验</h1>
+    <p>回到实验台，或从三块缓冲的内存布局开始。</p>
+    <nav aria-label="可用入口">
+      <a href="/mcu-software-lab/">返回实验台</a>
+      <a href="/mcu-software-lab/#arena">缓冲区实验 →</a>
+    </nav>
+  </main>
+  <script>
+    // 错误地址可能在多层目录中。项目站回到仓库前缀，独立域名或本地根目录回到根路径。
+    if (!location.pathname.startsWith('/mcu-software-lab/')) {
+      for (const link of document.querySelectorAll('nav a')) link.href = '/' + link.hash;
+    }
+  </script>
+</body>
+</html>
