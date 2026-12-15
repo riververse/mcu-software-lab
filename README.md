@@ -2,7 +2,7 @@
 
 [打开实验台](https://riververse.github.io/mcu-software-lab/) · [江河奔涌总首页](https://riververse.github.io/signal-learning-lab/start/)
 
-从已经会做 MCU 开发的读者出发，研究操作系统、编译器、并发理论与分布式计算的方法如何移植到微控制器。实验台的图纸、算法和八个 C11 示例均为独立教学实现，使用合成数据。所有演示在浏览器或开发电脑上运行，未在物理 MCU 上验证。没有将上游项目代码编入示例。
+从已经会做 MCU 开发的读者出发，研究操作系统、编译器、并发理论与分布式计算的方法如何移植到微控制器。实验台的图纸、算法和九个 C11 示例均为独立教学实现，使用合成数据。所有演示在浏览器或开发电脑上运行，未在物理 MCU 上验证。没有将上游项目代码编入示例。
 
 ## 先试一次
 
@@ -16,8 +16,23 @@
 | A · [操作系统内核与软件隔离](https://riververse.github.io/mcu-software-lab/#isolate) | [给算法一片内存，怎样划清权限？](lab/isolate.c) |
 | H · [运行时诊断与边缘计算](https://riververse.github.io/mcu-software-lab/#replay) | [同一段输入，为什么模型复现不了？](lab/replay.c) |
 | D · [形式化验证与程序正确性](https://riververse.github.io/mcu-software-lab/#check) | [迟到的确认，能让新请求误通过吗？](lab/check.c) |
-| C · [确定性计算与响应式编程](https://riververse.github.io/mcu-software-lab/#logical) | [同时到达的事件，谁该先被看见？](lab/logical.c) |
+| C · [确定性计算与响应式编程](https://riververse.github.io/mcu-software-lab/#logical) | [采样与量程同时更新，这帧该用哪组参数？](lab/logical.c) |
 | B · [虚拟机与动态运行时](https://riververse.github.io/mcu-software-lab/#budget) | [给插件一笔预算，能按时交还 CPU 吗？](lab/budget.c) |
+| I · [采集时序与缓冲所有权](https://riververse.github.io/mcu-software-lab/#dma) | [DMA 双缓冲交替写入，为什么旧时间戳会配上新数据？](lab/dma.c) |
+
+## 缓冲区进阶实验
+
+打开 [DMA 双缓冲](https://riververse.github.io/mcu-software-lab/#dma)，先按「错帧」。在第 13 ms 读取 A，会拿到帧 3 的标记 303，而通知记录的是帧 1 在第 4 ms 的完成时间。再按「快照超时」，保持任务延迟 9 ms，只把快照延迟改成 3 ms。复制需 1 ms，预计完成时刻与回写重合，模型按保守约定拒收并计数。
+
+从仓库根目录运行下面三条命令，观察两条路径的输出。Windows 可将 `./dma` 换为 `.\dma.exe`。两个参数分别是任务延迟 0～12 ms、快照启动延迟 0～5 ms。模型只追踪首份通知，不包含真实的并发抢占、总线拥塞或缓存一致性处理。
+
+```sh
+gcc -std=c11 -Wall -Wextra lab/dma.c -o dma
+./dma 9 1
+./dma 9 3
+```
+
+硬件行为可对照 [ST AN4031 第 1.1.11 节](https://www.st.com/resource/en/application_note/an4031-using-the-stm32f2-stm32f4-and-stm32f7-series-dma-controller-stmicroelectronics.pdf)以及 [STM32F4 HAL 传输完成分支](https://github.com/STMicroelectronics/stm32f4xx-hal-driver/blob/f40728d5960043501a368235439679e38e744477/Src/stm32f4xx_hal_dma.c#L878)（[BSD-3-Clause](https://github.com/STMicroelectronics/stm32f4xx-hal-driver/blob/f40728d5960043501a368235439679e38e744477/LICENSE.md)）。帧周期和耗时均为教学设定。
 
 ## 本地预览与检查
 
@@ -35,7 +50,7 @@ Windows 已安装 Python 启动器时，将 `python3` 换成 `py -3`。两种预
 | 仓库根目录 | [独立首页](http://127.0.0.1:8080/) | [SRAM 布局](http://127.0.0.1:8080/#arena) |
 | 仓库的上一级，文件夹名为 `mcu-software-lab` | [模拟 Pages 路径](http://127.0.0.1:8080/mcu-software-lab/) | [SRAM 布局](http://127.0.0.1:8080/mcu-software-lab/#arena) |
 
-网页通过 HTTP 读取 [lab/](lab/) 中的 C 源文件。直接双击 `index.html` 可能被浏览器阻止读取。默认检查覆盖 8 个专题、155 组模型状态、关键边界和源码引用。要同时核对 8 个 C 示例输出，可在有 GCC 的开发机运行 `node test.cjs --cc`，也可用环境变量 `CC` 指定兼容 C11 的编译器。示例编译在临时目录完成。
+网页通过 HTTP 读取 [lab/](lab/) 中的 C 源文件。直接双击 `index.html` 可能被浏览器阻止读取。默认检查覆盖 9 个专题、233 组模型状态（包括双缓冲的 78 种延迟组合）、关键边界和源码引用。要同时核对 9 个 C 示例输出，可在有 GCC 的开发机运行 `node test.cjs --cc`，也可用环境变量 `CC` 指定兼容 C11 的编译器。示例编译在临时目录完成。
 
 单独复现缓冲实验可运行 `gcc -std=c11 -Wall -Wextra lab/arena.c -o arena`，然后执行 `./arena`，Windows PowerShell 使用 `.\arena.exe`。这些检查不验证实际板上的时延、隔离或安全属性。
 
@@ -49,7 +64,7 @@ Windows 已安装 Python 启动器时，将 `python3` 换成 `py -3`。两种预
 
 ## 学习记录
 
-八个专题都可通过锚点直接打开。选题偏好保存在当前浏览器，推荐依次考虑未解决问题、重练、读者选择、相邻专题和初始优先级。实验演示不自动标为掌握。
+九个专题都可通过锚点直接打开。选题偏好保存在当前浏览器，推荐依次考虑未解决问题、重练、读者选择、相邻专题和初始优先级。实验演示不自动标为已看懂。
 
 ## 内容维护
 

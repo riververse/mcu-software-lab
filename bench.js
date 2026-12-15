@@ -12,6 +12,9 @@
   const sections=['面向场景','解决的问题','为什么值得学','核心原理','成熟实现','MCU 迁移','C 语言实践','工程取舍','实验验证','面试追问','延伸方向'];
   let active=chapters[0],shown='',remember='',observer=null,cancelShape=null,timer=0;
   const values={}, readback=new Map();
+  const total=String(chapters.length).padStart(2,'0');
+  const presets=[[2,1,'正常'],[5,1,'边写边读'],[9,1,'错帧'],[9,3,'快照超时']];
+  let copyDelay=1;
   try{remember=localStorage.getItem(tabKey)||''}catch{}
   // 一条反馈对应一个固定路由。已解决和已学会均跳出待学队列，点击浏览不计入自评。
   function choose(){
@@ -143,7 +146,7 @@
     const viewport=$('.drawing'),old=viewport.querySelector('svg');
     const before=Number(viewport.dataset.value);
     if(cancelShape)cancelShape();
-    const r=model(n);
+    const r=active.id==='dma'?model(n,copyDelay):model(n);
     if(animate)viewport.dataset.live='1';
     viewport.innerHTML='<svg role="img" aria-label="'+active.title+' '+r.value+'" viewBox="0 0 680 352">'+r.picture+'</svg>';
     const canvas=$('svg',viewport);
@@ -174,7 +177,16 @@
     cueDiagram(canvas,active.id,n,before);
     viewport.dataset.value=n;
     $('#value').textContent=r.value;$('#reading').textContent=r.note;
-    $('#value').dataset.warn=String(r.peak>7||['过早复用','跨界','发现反例','触发报警'].includes(r.value));
+    $('#value').dataset.warn=String(r.warn||r.peak>7||['过早复用','跨界','发现反例','触发报警'].includes(r.value));
+    if(active.id==='dma'){
+      const copy=$('#copy-delay');
+      copy.value=copyDelay;
+      copy.setAttribute('aria-valuetext',copyDelay+' ms');
+      copy.parentNode.style.setProperty('--fraction',copyDelay/5);
+      copy.style.setProperty('--position',copyDelay*20+'%');
+      $('#copy-value').textContent=copyDelay+' ms';
+      all('[data-dma]').forEach((button,i)=>button.setAttribute('aria-pressed',String(n===presets[i][0]&&copyDelay===presets[i][1])));
+    }
     $('#dialValue').textContent=n+' '+active.lab[5];
     const range=$('#dial');range.value=n;range.setAttribute('aria-valuetext',n+' '+active.lab[5]);
     range.style.setProperty('--position',(n-active.lab[1])*100/(active.lab[2]-active.lab[1])+'%');
@@ -195,6 +207,12 @@
     clearTimeout(timer);timer=0;
     const b=$('#play');if(b){b.textContent=reduced()?'下一步':'逐步演示';b.setAttribute('aria-pressed','false')}
   }
+  // 第二条滑杆只改变复制任务开始时刻。预设一次性重放两个参数，避免先后更新显示中间态。
+  function copyControls(){
+    return '<div class="dial-label copy-label"><label for="copy-delay">快照延迟</label><output id="copy-value" for="copy-delay"></output><span>复制需 1 ms</span></div>'+
+      '<div class="range"><span>0</span><div class="ruler" style="--increment:20%;--major:20%"><input type="range" id="copy-delay" min="0" max="5" step="1"></div><span>5</span></div>'+
+      '<div class="dma-examples" role="group" aria-label="复现时序">'+presets.map(([,,label],i)=>'<button data-dma="'+i+'">'+label+'</button>').join('')+'</div>';
+  }
   function bench(c,mode,reason,slide=0){
     const previous=$('.ticks [aria-pressed="true"]');
     // 连续点选时从上一次选框此刻的屏幕位置接续，不跳到尚未到达的终点。
@@ -202,29 +220,36 @@
     stop();active=c;
     const model=window.RiverModel[c.id], home=mode==='home';
     const [label,lo,hi,initial,challenge]=c.lab;
-    const title=c.title.replace('，','，<wbr>');
+    // 让「时间戳」等技术词在窄屏中保持完整。
+    const title=c.id==='dma'?c.title.replace(/(.*，)(为什么旧时间戳)(.*)/,'<span>$1</span><span>$2</span><span>$3</span>'):c.title.replace('，','，<wbr>');
     const body=home?c.context:c.problem;
     stage.innerHTML='<section class="blueprint"><div class="wrap intro">'+
       '<div class="lead"><div class="meta"><span class="light"></span>'+reason+'<i></i>'+c.area+'</div>'+
       '<h1>'+title+'</h1><p>'+body+'</p>'+
       '<div class="output"><b>实验目标</b><p>'+c.goal+'</p></div>'+
       '<div class="lead-actions"><a class="action" '+(home?'href="'+c.href+'"':'href="#'+c.id+'" data-read')+'>'+(home?'进入专题':'阅读原理')+icon+'</a>'+
-      (home?'<button class="shuffle" data-step="1">换个实验 <span>↻</span></button>':'<a class="shuffle" href="#map">全部专题 ↗</a>')+'</div></div>'+
-      '<div class="device"><div class="device-head">'+glyph(c)+'<span class="no">FIG. '+seq(c)+'</span><span>交互推演</span><i></i><output id="value" for="dial"></output></div>'+
+      (home?'<button class="shuffle" data-step="1">换个实验 <span>↻</span></button>':'<a class="shuffle" href="#map">全部专题 ↗</a>')+'</div>'+
+      (c.id!=='dma'&&(home||['arena','clock','reclaim'].includes(c.id))?'<a class="dma-link" href="#dma">进阶实验　DMA 双缓冲为何读错帧？ ↗</a>':'')+'</div>'+
+      '<div class="device" data-lab="'+c.id+'"><div class="device-head">'+glyph(c)+'<span class="no">FIG. '+seq(c)+'</span><span>交互推演</span><i></i><output id="value" for="'+(c.id==='dma'?'dial copy-delay':'dial')+'"></output></div>'+
       '<div class="drawing"></div>'+
       '<div class="dial-panel"><div class="dial-label"><label for="dial">'+label+'</label><output id="dialValue" for="dial"></output>'+
       '<button id="play" aria-pressed="false">逐步演示</button><button id="redo">复位</button></div>'+
       '<div class="range"><span>'+lo+'</span><div class="ruler"><input type="range" id="dial" min="'+lo+'" max="'+hi+'" step="1"></div><span>'+hi+'</span></div>'+
+      (c.id==='dma'?copyControls():'')+
       '<p id="reading" aria-live="polite"></p></div></div>'+
-      (home?'<div class="counter"><button data-step="-1" aria-label="上一个实验">←</button><span>'+seq(c)+' / 08</span><button data-step="1" aria-label="下一个实验">→</button><div class="ticks">'+chapters.map(t=>'<button data-preview="'+t.id+'" aria-label="'+t.title+'" aria-pressed="'+(c===t)+'" title="'+t.area+'">'+glyph(t)+'</button>').join('')+'</div></div>':'')+
+      (home?'<div class="counter"><button data-step="-1" aria-label="上一个实验">←</button><span>'+seq(c)+' / '+total+'</span><button data-step="1" aria-label="下一个实验">→</button><div class="ticks">'+chapters.map(t=>'<button data-preview="'+t.id+'" aria-label="'+t.title+'" aria-pressed="'+(c===t)+'" title="'+t.area+'">'+glyph(t)+'</button>').join('')+'</div></div>':'')+
       '</div></section>';
     const range=$('#dial'),draw=n=>plot(model,n,true);
     plot(model,values[c.id]??initial,false);
     range.oninput=()=>{stop();draw(Number(range.value))};
-    $('#redo').onclick=()=>{stop();draw(initial)};
+    $('#redo').onclick=()=>{stop();if(c.id==='dma')copyDelay=1;draw(initial)};
+    if(c.id==='dma'){
+      $('#copy-delay').oninput=e=>{stop();copyDelay=Number(e.target.value);draw(Number(range.value))};
+      all('[data-dma]').forEach((button,i)=>button.onclick=()=>{stop();copyDelay=presets[i][1];draw(presets[i][0])});
+    }
     $('#play').onclick=()=>{
       if(timer){stop();return}
-      const path=hi-lo<=8?Array.from({length:hi-lo+1},(_,i)=>lo+i):[lo,initial,challenge,hi];
+      const path=c.id==='dma'?[0,3,4,7,8,9,12]:hi-lo<=8?Array.from({length:hi-lo+1},(_,i)=>lo+i):[lo,initial,challenge,hi];
       if(reduced()){
         const i=path.indexOf(Number(range.value));draw(path[(i+1)%path.length]);return;
       }
@@ -237,7 +262,7 @@
     if(home){
       all('[data-step]',stage).forEach(btn=>btn.onclick=()=>{
         const delta=Number(btn.dataset.step),p=chapters.indexOf(active);
-        pick(chapters[(p+delta+8)%8],delta,btn.classList.contains('shuffle')?'.shuffle':'[data-step="'+delta+'"]:not(.shuffle)');
+        pick(chapters[(p+delta+chapters.length)%chapters.length],delta,btn.classList.contains('shuffle')?'.shuffle':'[data-step="'+delta+'"]:not(.shuffle)');
       });
       all('[data-preview]',stage).forEach(btn=>btn.onclick=()=>pick(chapter(btn.dataset.preview),1,'[data-preview="'+btn.dataset.preview+'"]'));
       // 允许图纸横扫换题，竖滑留给浏览器。滑杆不在这块命中区内。
@@ -246,7 +271,7 @@
       pane.onpointerdown=e=>{x=e.clientX;y=e.clientY;pane.setPointerCapture?.(e.pointerId)};
       pane.onpointerup=e=>{
         const dx=e.clientX-x,dy=e.clientY-y;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.7){
-          const delta=dx<0?1:-1;pick(chapters[(chapters.indexOf(c)+delta+8)%8],delta);
+          const delta=dx<0?1:-1;pick(chapters[(chapters.indexOf(c)+delta+chapters.length)%chapters.length],delta);
         }
       };
     }else $('[data-read]').onclick=e=>{e.preventDefault();move($('#reading-start'))};
@@ -281,6 +306,7 @@
 
   // 目录中每张图都指向对应模型。图标只作主题索引，不表示实测数据。
   const symbols={
+    dma:'M4 5H26V19H4Z M30 27H52V41H30Z M4 29H22L17 24M22 29L17 34 M52 17H34L39 12 M34 17L39 22',
     arena:'M4 15 28 3 52 15 28 27Z M4 23 28 35 52 23 M4 31 28 43 52 31 M16 9 40 21 M16 21 40 9',
     reclaim:'M7 9H47M7 35H47M16 4v10M39 30v10M16 21H39l-5-4M39 21l-5 4',
     clock:'M4 37H52 M8 40V5 M8 31l42-21 M8 31l42-8 M50 10v13',
@@ -293,19 +319,22 @@
   const glyph=c=>'<svg class="glyph" viewBox="0 0 56 46" aria-hidden="true"><path d="'+symbols[c.id]+'"/></svg>';
   function map(c){
     desk.innerHTML='<div class="recommend"><b>先试一步</b><span id="reason">'+c.tryIt+'</span></div>'+
-      '<section id="overview" tabindex="-1"><div class="map-head"><h2>知识地图</h2><span>08 个专题 · 08 份 C 实验</span><label class="lookup"><span>⌕</span><input type="search" aria-label="搜索软件专题" placeholder="搜技术或问题，如 RCU"></label></div>'+
+      '<section id="overview" tabindex="-1"><div class="map-head"><h2>知识地图</h2><span>'+total+' 个专题 · '+total+' 份 C 实验</span><label class="lookup"><span>⌕</span><input type="search" aria-label="搜索软件专题" placeholder="搜技术或问题，如 DMA 错帧"></label></div>'+
       '<div class="catalog">'+chapters.map(t=>'<a href="'+t.href+'" data-key="'+t.id+'" class="plate '+(c===t?'is-active':'')+'"><div class="mini"><svg viewBox="0 0 56 46" aria-hidden="true"><path d="'+symbols[t.id]+'"/></svg></div><div><span class="plate-id">'+t.letter+'　/　'+t.area+'</span><h3>'+t.title+'</h3><p class="outcome"><span>'+t.scene+'</span> · '+t.ability+'</p></div>'+icon+'</a>').join('')+'</div><p id="no-match" hidden>换一个词试试，例如「内存」「回放」「时钟」。</p></section>'+
-      '<section class="method" id="notes" tabindex="-1"><h2>实验说明</h2><div><p>先拖动图纸下的刻度，试着找出结果刚好改变的位置。进入专题后，可以沿着源码读原理，也可以先下载 C 文件复现实验。</p><p>所有图表均为教学计算。八份 C 程序可在主机独立运行，本页没有实机测量数据。只有本人主动自评才会改变学习状态。推荐优先处理疑问和重练，再考虑选题偏好与相邻专题。</p></div></section>';
+      '<section class="method" id="notes" tabindex="-1"><h2>实验说明</h2><div><p>先拖动图纸下的刻度，试着找出结果刚好改变的位置。进入专题后，可以沿着源码读原理，也可以先下载 C 文件复现实验。</p><p>所有图表均为教学计算。各专题的 C 程序可在主机独立运行，本页没有实机测量数据。只有本人主动自评才会改变学习状态。推荐优先处理疑问和重练，再考虑选题偏好与相邻专题。</p></div></section>';
     $('.lookup input').oninput=e=>{
-      const term=e.target.value.trim().toLowerCase();
+      const terms=e.target.value.trim().toLowerCase().split(/\s+/);
       const items=all('.plate');
-      items.forEach((n,i)=>n.hidden=![n.textContent,chapters[i].keywords].join(' ').toLowerCase().includes(term));
+      items.forEach((n,i)=>{
+        const t=chapters[i],text=[n.textContent,t.keywords,t.context,t.problem].join(' ').toLowerCase();
+        n.hidden=!terms.every(term=>text.includes(term));
+      });
       $('#no-match').hidden=items.some(n=>!n.hidden);
     };
     decorate();
   }
   function decorate(){
-    const states={done:'已掌握',ask:'有疑问',resolved:'已解决',review:'再练一次'};
+    const states={done:'已看懂',ask:'有疑问',resolved:'已解决',review:'再练一次'};
     all('.plate').forEach(n=>{
       const c=chapter(n.dataset.key),s=states[readback.get(c.id)];
       $('.plate-id',n).textContent=c.letter+'　/　'+c.area+(s?'　·　'+s:'');

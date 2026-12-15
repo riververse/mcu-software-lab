@@ -1,18 +1,20 @@
-// 离线检查八个专题、引用、站内路由和模型边界。加 --cc 时另用本机 C 编译器逐个验证示例。
+// 离线检查专题、引用、站内路由和模型边界。加 --cc 时另用本机 C 编译器逐个验证示例。
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),assert=require('node:assert/strict');
 const {execFileSync}=require('node:child_process');
 global.window={};
 require('./models.js');require('./chapters.js');require('./sources.js');
 const {RiverChapters:lessons,RiverModel:models,RiverReferences:refs}=window;
 const manifest=require('./updates.json');
-assert.equal(lessons.length,8);
-assert.equal(new Set(lessons.map(t=>t.letter)).size,8);
-assert.equal(new Set(lessons.map(t=>t.id)).size,8);
+assert.equal(lessons.length,9);
+assert.equal(new Set(lessons.map(t=>t.letter)).size,lessons.length);
+assert.equal(new Set(lessons.map(t=>t.id)).size,lessons.length);
 assert.equal(manifest.length,lessons.length);
 const compile=process.argv.includes('--cc');
 let count=0;
 for(const [i,t] of lessons.entries()){
   for(const [key,value] of Object.entries(manifest[i]))assert.equal(t[key],value);
+  assert.equal(manifest[i].context,t.context);
+  assert(lessons.some(c=>c.id===t.related[0]));
   assert.match(t.id,/^[a-z][a-z-]+$/);
   assert.equal(t.href,'#'+t.id);
   assert(lessons.some(c=>c.id===t.to));assert(t.sources.length);
@@ -27,9 +29,17 @@ for(const [i,t] of lessons.entries()){
   const [,lo,hi,initial,challenge]=t.lab;
   assert(lo<=initial&&initial<=hi&&lo<=challenge&&challenge<=hi);
   for(let n=lo;n<=hi;++n){
-    const {picture,value,note}=models[t.id](n);count++;
-    assert(value&&note);
-    assert.doesNotMatch(picture,/NaN|Infinity|undefined|<script/i);
+    // 两路时延独立变化，遍历回写和复制截止的临界组合。
+    for(let s=0;s<=(t.id==='dma'?5:0);s++){
+      const r=models[t.id](n,s);count++;
+      assert(r.value&&r.note);
+      assert.doesNotMatch(r.picture,/NaN|Infinity|undefined|<script/i);
+      if(t.id==='dma'){
+        assert.equal(r.frame,n<4?1:n>=8&&n<12?3:null);
+        assert.equal(r.accepted,s<3);
+        assert.equal(r.consumeAt,s<3?Math.max(n+4,s+5):null);
+      }
+    }
   }
   const file=path.join(__dirname,'lab',t.id+'.c');
   assert(fs.existsSync(file));
@@ -41,6 +51,14 @@ for(const [i,t] of lessons.entries()){
       execFileSync(process.env.CC||'gcc',['-std=c11','-Wall','-Wextra','-Werror','-pedantic',file,'-o',exe]);
       const data=execFileSync(exe,{encoding:'utf8'}).replaceAll('\r\n','\n');
       assert(data.includes(t.output),t.id+' 输出与课程不符');
+      if(t.id==='dma'){
+        for(const [n,s] of [[0,2],[3,1],[4,2],[8,1],[9,3],[12,5]]){
+          const r=models.dma(n,s),d=4+n;
+          const output=execFileSync(exe,[String(n),String(s)],{encoding:'utf8'}).replaceAll('\r\n','\n').trim().split('\n');
+          assert.equal(output[1],r.frame?'ptr@'+d+'ms frame='+r.frame+' value='+r.frame*101+(r.frame===1?' OK':' MISMATCH'):'ptr@'+d+'ms WRITING');
+          assert.equal(output[2],r.accepted?'copy@'+r.consumeAt+'ms frame=1 value=101 drops=0':'copy DROP drops=1');
+        }
+      }
     }finally{
       if(fs.existsSync(exe))fs.unlinkSync(exe);
       fs.rmdirSync(temp);
@@ -56,4 +74,4 @@ assert.equal(models.check(1).value,'发现反例');assert.equal(models.check(2).
 assert.equal(models.replay(0).value,'未报警');assert.equal(models.replay(8).value,'触发报警');
 assert.equal(models.logical(2).value,'统一为 12');
 assert.equal(models.budget(4).value,'发布 7');assert.equal(models.budget(5).value,'发布 11');
-console.log('通过 8 个专题、'+count+' 组模型状态和引用结构'+(compile?'、8 个 C 实验输出':'')+'。');
+console.log('通过 '+lessons.length+' 个专题、'+count+' 组模型状态和引用结构'+(compile?'、'+lessons.length+' 个 C 实验输出':'')+'。');

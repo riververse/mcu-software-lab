@@ -98,5 +98,14 @@ window.RiverReferences = [
     "path": "tensorflow/lite/micro/micro_mutable_op_resolver.h",
     "line": 55,
     "licensePath": "LICENSE"
+  },
+  {
+    "name": "STM32F4 HAL · 双缓冲完成回调",
+    "repo": "https://github.com/STMicroelectronics/stm32f4xx-hal-driver",
+    "license": "BSD-3-Clause",
+    "sha": "f40728d5960043501a368235439679e38e744477",
+    "path": "Src/stm32f4xx_hal_dma.c",
+    "line": 878,
+    "licensePath": "LICENSE.md"
   }
 ];

@@ -12,6 +12,10 @@ body .rv-study .rv-line button:is([aria-pressed=true],[aria-expanded=true],.rv-p
 body .rv-study .rv-edit{max-width:730px;margin:12px 0;display:grid;gap:10px;color:var(--rv-txt)}
 body .rv-study .rv-edit label{display:block;color:inherit;font:inherit;letter-spacing:0;margin:0;padding:0}
 body .rv-study .rv-edit textarea{display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;font:16px/1.6 system-ui,sans-serif;margin:5px 0 0;padding:9px;color:#1a363e;background:#fffefa;border:1px solid #92aaa7;border-radius:4px;resize:vertical}
+body .rv-study .rv-edit select{display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;font:15px/1.3 system-ui,sans-serif;margin-top:5px;padding:10px 8px;color:#1a363e;background:#fffefa;border:1px solid #92aaa7;border-radius:4px}
+body .rv-study .rv-line .rv-proof.rv-proven{color:var(--rv-mark);border-color:var(--rv-mark);background:var(--rv-bg)}
+body .rv-study .rv-edit{min-width:0;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+body .rv-study .rv-line .rv-proof{border-radius:7px}
 body .rv-study .rv-edit small,body .rv-study .rv-msg{font:13px/1.6 system-ui,sans-serif;color:var(--rv-mark)}
 body .rv-study .rv-msg:not(:empty){display:block;margin-top:5px}
 body .rv-study :focus-visible{outline:2px solid currentColor;outline-offset:2px}
@@ -36,9 +40,45 @@ body .rv-study .rv-line :is(.rv-check,.rv-retry,.rv-question)::before{
 .rv-retry{--rv-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9a7 7 0 1 1 1 5M3 4v5h5'/%3E%3C/svg%3E")}
 .rv-question{--rv-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 4q0-2 2-2h12q2 0 2 2v9q0 2-2 2H9l-5 3v-3q-2 0-2-2zM6 7h8M6 10h4'/%3E%3C/svg%3E")}
 @container (max-width:325px){body .rv-study .rv-line :is(.rv-check,.rv-retry,.rv-question)::before{display:none}}
+@container (max-width:440px){
+  body .rv-study>.rv-line :is(.rv-check,.rv-retry,.rv-question,.rv-proof){flex:1 1 42%;min-height:42px}
+}
 @media(prefers-reduced-motion:no-preference){
   body .rv-study .rv-check[aria-pressed=true]::before{animation:rv-confirm .34s cubic-bezier(.22,1,.36,1)}
   body .rv-study .rv-retry[aria-pressed=true]::before{animation:rv-repeat .38s cubic-bezier(.22,1,.36,1)}
   @keyframes rv-confirm{0%{transform:scale(.65)}55%{transform:scale(1.17)}}
   @keyframes rv-repeat{from{transform:rotate(-115deg)}}
 }
+/* 档案与自测按需打开。摘要之外的私有内容不进入打印件。 */
+#td-profile{border-block:1px solid var(--rule);margin-top:20px;color:var(--ink)}
+#td-profile>summary{display:flex;gap:14px;align-items:center;cursor:pointer;min-height:54px;font:650 18px var(--serif)}
+#td-profile>summary::-webkit-details-marker,.rv-record summary::-webkit-details-marker{display:none}
+#td-profile>summary::after{content:"查看实践与自测 ＋";margin-left:auto;color:var(--td-green);font:500 14px/1.6 system-ui}
+#td-profile[open]>summary::after{content:"收起 −"}
+#td-profile-body{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,60px);align-items:start;padding:4px 0 24px}
+#td-profile-body :is(.rv-period,.rv-quiz>div,.rv-filters){display:flex;align-items:center;flex-wrap:wrap;gap:0 16px}
+#td-profile-body .rv-period,#td-profile-body .rv-quiz>div:first-child{justify-content:space-between}
+#td-profile-body .rv-period select{background:transparent;padding:6px;color:var(--td-green);border:1px solid var(--rule);border-radius:4px;font:14px/1.6 system-ui;min-height:40px}
+#td-profile-body :is(small,.rv-privacy){color:#43605a;font-size:13px;line-height:1.7}
+#td-profile-body p{font-size:15px;line-height:1.75;margin:7px 0 12px;overflow-wrap:anywhere;white-space:pre-line}
+#td-profile-body .rv-filters button{font-size:14px;border-bottom:2px solid transparent}
+#td-profile-body .rv-filters button:disabled{color:var(--muted);cursor:default}
+#td-profile-body .rv-filters button[aria-pressed=true]{border-color:var(--td-green);color:var(--td-green)}
+#td-profile-body .rv-items{max-height:490px;overflow:auto;overscroll-behavior:contain;border-top:1px solid var(--rule);margin:0 0 10px;padding-right:6px}
+#td-profile-body .rv-record{border-bottom:1px solid var(--rule);margin:0;padding:0}
+#td-profile-body .rv-record summary{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;cursor:pointer;padding:10px 0;font-size:15px;font-weight:600;line-height:1.7;overflow-wrap:anywhere}
+#td-profile-body .rv-record summary small{flex:none;color:var(--td-green);font-weight:500}
+#td-profile-body .rv-record summary small::after{content:' ＋'}
+#td-profile-body .rv-record[open] summary small::after{content:' −'}
+#td-profile-body .rv-record>div>a,#td-profile-body .rv-quiz>a{display:inline-block;margin-inline-start:12px;color:var(--td-green);font-size:14px;text-decoration:underline;text-underline-offset:4px}
+#td-profile-body .rv-record .rv-practice-tip{border-inline-start:2px solid var(--td-green);padding-left:12px}
+#td-profile-body .rv-quiz{background:#edf2eb;padding:16px clamp(16px,2vw,28px) 24px;border-radius:5px}
+#td-profile-body .rv-quiz>div:nth-of-type(2){gap:8px}
+#td-profile-body .rv-quiz>div:nth-of-type(2) button{border:1px solid #94afa6;padding:7px 12px;border-radius:5px;line-height:1.65;text-align:left}
+#td-profile-body .rv-quiz button[aria-pressed=true]{background:var(--td-green);color:white}
+#td-profile-body .rv-quiz>a{margin:0}
+#td-profile-body .rv-quiz>small{display:block;margin-top:10px}
+#td-profile-body [hidden]{display:none!important}
+@media(max-width:790px){#td-profile-body{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:540px){#td-profile-body .rv-record summary{flex-direction:column;align-items:stretch}#td-profile-body .rv-record summary small::after{float:right}}
+@media print{#td-profile{display:none!important}}

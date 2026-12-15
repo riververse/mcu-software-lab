@@ -1,4 +1,4 @@
-/* 八个实验都使用与 lab/ 内 C 程序一致的教学约定。每次拖动只改变一个参数。
+/* 各实验都使用与 lab/ 内 C 程序一致的教学约定。每次拖动只改变一个参数。
  * 各图返回图形、结果、解释。图形仅使用固定文本和范围受限的数值。 */
 (() => {
   'use strict';
@@ -115,5 +115,39 @@
       (n<5?pointer(92+123*n,79,gold):'')+rect(45,253,584,56,'#1b3b50')+txt(337,289,n<5?'没有执行停止，保留上次的值':'本轮正常结束，可以提交',n<5?gold:teal,20);
     return result(g,'发布 '+(n<5?7:11),n===4?'临时值已经算出 11，还差一步停止才能提交。':n>=5?'第 5 步提交完毕，剩余预算不再消耗。':'没有走到第 5 步，外部仍读到旧值 7。');
   }
-  window.RiverModel={arena,reclaim,clock,isolate,replay,check,logical,budget};
+  /** 双缓冲教学模型，只追踪帧 1 通知。两个延迟均从 t=4 ms 算起。
+   * 直接读取的时刻由任务决定。快照在另一条执行路径完成，先到的读者会等它。
+   * 虚线表示任务读 A 的时刻。图上的稳定区间与 C 版本使用相同的左闭右开边界。
+   */
+  function dma(delay,copyDelay=1){
+    const ready=4,overwrite=8,t=ready+delay,begin=ready+copyDelay,end=begin+1;
+    const old=t<overwrite,third=t>=12&&t<16;
+    const frame=old?1:third?3:null;
+    const accepted=end<overwrite,consumeAt=accepted?Math.max(t,end):null;
+    const state=old?'同帧':third?'错帧':'写入中';
+    const tint=old?teal:gold,copyTint=accepted?teal:gold;
+    const x=ms=>94+ms*34;
+    const timeline=repeat(5,i=>path('M'+x(4*i)+' 49V198','#50768a',1)+txt(x(4*i),40,i*4,white,21));
+    const slot=(ms,y,label,fill)=>rect(x(ms)+2,y,132,46,fill,'opacity=".18"')+txt(x(ms+2),y+31,label,fill,21);
+    const read=frame?'帧 '+frame+'  /  '+frame*101:'正在写入';
+    const snapshot=accepted?'帧 1  /  101':'拒收  /  丢 1 帧';
+    const cursor=x(t);
+    const picture=txt(39,40,'ms',gray,21)+timeline+
+      txt(40,89,'A',white,24)+txt(40,147,'B',white,24)+
+      slot(0,58,'写帧 1',blue)+slot(4,58,'保留 1',teal)+slot(8,58,'写帧 3',blue)+slot(12,58,'保留 3',gold)+
+      slot(4,116,'写帧 2',blue)+slot(12,116,'写帧 4',blue)+
+      txt(42,201,'复制',gray,21)+path('M'+x(4)+' 193H'+x(8),teal,2)+
+      rect(x(begin),184,34,18,copyTint,'opacity=".85"')+
+      path('M'+x(8)+' 172V215',gold,2)+txt(626,201,accepted?'余量 '+(overwrite-end)+' ms':'晚于安全窗口',copyTint,21,'end')+
+      path('M'+cursor+' 51V168',tint,3,'stroke-dasharray="5 4"')+pointer(cursor,47,tint)+
+      path('M36 224H646','#597384')+
+      txt(33,270,'传指针',white,23,'start')+txt(236,270,t+' ms 取数',gray,21)+
+      txt(421,270,read,tint,23)+txt(639,270,state,tint,23,'end')+
+      txt(33,328,'做快照',white,23,'start')+txt(236,328,accepted?consumeAt+' ms 取数':'不交付',gray,21)+
+      txt(421,328,snapshot,copyTint,23)+txt(639,328,accepted?'同帧':'超时',copyTint,23,'end');
+    const pointerNote=old?'A 还保留帧 1，4 ms 的时间戳配对正确。':third?'A 已换成帧 3，排队的时间戳仍属于帧 1。':'A 已开始写帧 '+(t===16?'5':'3')+'，此时不能取用。';
+    const copyNote=accepted?'快照在 '+end+' ms 完成，'+(end>t?'任务多等 '+(end-t)+' ms。':'保住了帧 1。'):'预计 '+end+' ms 才能复制完，必须早于 8 ms，故放弃复制。';
+    return {...result(picture,state+' / '+(accepted?'保留':'拒收'),pointerNote+copyNote),frame,consumeAt,accepted,warn:!old||!accepted};
+  }
+  window.RiverModel={arena,reclaim,clock,isolate,replay,check,logical,budget,dma};
 })();
