@@ -56,8 +56,8 @@
     const defs=colors.map(([c,b],i)=>'<linearGradient id="mcu-face-'+i+'" x2=".8" y2="1"><stop stop-color="'+c+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient>').join('');
     const picture='<defs>'+defs+'</defs>'+grid+components.join('')+
       '<g class="pulse">'+dot(...point(n,0,27),teal,6)+dot(...point(n,0,27),white,2.8)+'</g>'+
-      [[24,'A  采样 4 KiB'],[254,'B  中间量 3 KiB'],[490,'C  报文 2 KiB']].map(([x,s],i)=>dot(x,330,colors[i][0])+txt(x+15,336,s,colors[i][0],17,'start')).join('');
-    const note=n===1?'A 在第 1 步结束，B 从地址 0 开始。B 和 C 同时有效，需要 5 KiB。':n<=3?'第 4 步开始时，C 可复用 A 的前 2 KiB。三块共省 2 KiB。':'第 4 步三块都要用。C 只能从偏移 7 KiB 开始，超出预算 2 KiB。';
+      [[24,'A  采样 4 KiB'],[254,'B  计算 3 KiB'],[490,'C  发送 2 KiB']].map(([x,s],i)=>dot(x,330,colors[i][0])+txt(x+15,336,s,colors[i][0],17,'start')).join('');
+    const note=n===1?'A 在第 1 步结束，B 从地址 0 开始。B 和 C 同时有效，需要 5 KiB。':n<=3?'读完 A 后，发送区 C 就能用 A 的前 2 KiB。原来要 9 KiB，现在刚好装下，最忙时还剩 0 字节。':'第 4 步还在读 A，发送区 C 只好排在 A 和 B 后面。4 + 3 + 2 = 9 KiB，差 2 KiB。';
     return {...result(picture,peak+' KiB',note),peak,base:blocks.map(p=>p.base)};
   }
   function reclaim(n){
@@ -74,9 +74,9 @@
     const ys=xs.map(x=>y(100+n*(x-92)/51.3));
     const delta=100+10*n;
     let g=[-400,-200,0,200,400].map(k=>path('M90 '+y(k)+'H605','#385267')+txt(72,y(k)+5,k,gray,16,'end')).join('');
-    g+=txt(91,35,'B − A / µs',white,18,'start')+txt(600,35,signed(n)+' ppm',teal,21,'end')+trace(xs,ys,teal)+path('M605 187V'+y(delta),gold,2,'stroke-dasharray="5 4"')+
+    g+=txt(91,35,'B 比 A 多走的时间 / µs',white,18,'start')+txt(600,35,signed(n)+' µs/s',teal,21,'end')+trace(xs,ys,teal)+path('M605 187V'+y(delta),gold,2,'stroke-dasharray="5 4"')+
       lineLabels(['0 s','2 s','4 s','6 s','8 s','10 s'],92,326,102.6);
-    return result(g,signed(delta)+' µs','初始偏移 +100 µs，加上 10 秒累计的 '+signed(10*n)+' µs。这里只考虑恒定频偏。');
+    return result(g,signed(delta)+' µs','初始偏移 +100 µs，加上 10 秒累计的 '+signed(10*n)+' µs。假设每秒快慢的差值保持不变。');
   }
   function isolate(n){
     const end=325+(n-16)*16;
@@ -105,7 +105,7 @@
     const g=txt(35,43,'比较同一拍的两条到达路径',white,19,'start')+
       lineLabels(['先到','后到','即到即算','统一提交'],97,99,155)+
       [0,1].map(i=>{const y=164+92*i;return tag(97,y,i?'配置 ×'+n:'读数 6',blue)+tag(252,y,i?'读数 6':'配置 ×'+n,blue)+tag(407,y,i?n*6:6,i||n===1?teal:gold,90)+tag(562,y,n*6,teal,90)}).join('')+path('M334 116v185M486 116v185',gray,1,'stroke-dasharray="3 6"');
-    return result(g,'统一为 '+n*6,n===1?'增益没有发生变化，这组输入暴露不了顺序依赖。':'在逻辑拍末统一结算，两个物理到达顺序都能看到新增益。');
+    return result(g,'统一为 '+n*6,n===1?'增益没有发生变化，这组输入暴露不了顺序依赖。':'等这一轮的读数和倍数都收到再乘，谁先来都得到同一个数。');
   }
   function budget(n){
     const labels=['装入 2','加 3','乘 2','加 1','停止'];

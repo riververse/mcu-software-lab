@@ -1,0 +1,90 @@
+/* 正文里的对照实验沿用蓝底代码、绿色读数。让同一行信息在小屏按原顺序折行。 */
+.quick-code{display:grid;grid-template-columns:.94fr 1.13fr;column-gap:6%;padding:36px 0;border-bottom:1px solid var(--line)}
+.quick-code>div,.article-layout article{min-width:0}
+.quick-code h2{font-size:clamp(22px,1.8vw,27px);line-height:1.5;text-wrap:pretty}
+.quick-code p,.term-rows dd,.line-notes dd{line-height:1.9;font-size:16px}
+.quick-code h2+p{margin-top:14px}
+.lesson-link{display:inline-block;color:var(--green);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.quick-code .lesson-link{margin-top:14px;padding:5px 0}
+.lesson-compare,.fan-lab,.check-self,.balance{margin:22px 0 12px;background:#e7efe9;padding:20px 22px;border-radius:6px}
+.lesson-compare>strong,.balance>b{color:#09574e;font-size:17px}
+.lesson-compare>p{font-size:15px;margin:6px 0 12px}
+.lesson-options{display:flex;flex-wrap:wrap;gap:8px}
+.lesson-options button{flex:1 1 auto;min-height:44px;background:var(--paper);border:1px solid #97b5ae;color:#164f4b;padding:8px 12px;border-radius:5px;line-height:1.5;font-size:15px;font-weight:600}
+.lesson-options button[aria-pressed=true]{background:#0d6359;color:white;border-color:#0d6359}
+.lesson-result{margin-top:18px;padding-top:14px;border-top:1px solid #bdd2c9}
+.lesson-result p,.balance p,.fan-lab p,.check-self p{margin:6px 0 0;line-height:1.85;font-size:16px}
+.memory-strip{margin-block:18px}
+.memory-strip>div{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;position:relative}
+.memory-strip>div:first-child{font-size:13px;color:#325354;margin-bottom:6px;align-items:end}
+.memory-strip>div:first-child span{grid-column:span 7}
+.memory-strip>div:first-child strong{grid-column:span 2;text-align:center;color:#97410f}
+.memory-strip small,.fan-lab small{color:#435e61;display:block;margin-top:10px;font-size:14px}
+[data-owner]{font:600 16px/2.5 var(--mono);color:var(--slate);background:#d3e1dc;text-align:center;border-radius:3px}
+[data-owner=A]{background:#126b60;color:white}
+[data-owner=B]{background:#245f99;color:white}
+[data-owner=C]{background:#ffcd88;color:#683817}
+[data-owner]:nth-child(n+8){border:1px dashed #964018;background-color:#f9ede4;color:#963f16}
+[data-owner=C]:nth-child(n+8){background:#ad471d;color:white}
+.lesson-snippet{margin:18px 0 0;overflow:hidden}
+.quick-code .lesson-snippet{margin-top:0}
+.lesson-snippet header{gap:6px;min-height:46px;padding-block:3px;color:#c8e1ef}
+.lesson-snippet button{min-height:42px;font-weight:bold;color:var(--aqua)}
+.lesson-snippet pre{padding:18px 20px;overflow-x:auto;white-space:pre}
+.lesson-snippet code,.lesson-snippet pre{font:14px/1.8 var(--mono)}
+.lesson-snippet pre code{display:block;width:max-content;min-width:100%}
+[data-row]{display:inline-block;min-width:100%;color:#edf7fc}
+[data-row].marked{color:#ffdc92;background:#66533866;box-shadow:-8px 0 #ffbd70}
+.readout{background:#deebe5;padding:15px 20px;border-radius:0 0 5px 5px}
+.readout pre{font:600 15px/1.6 var(--mono);margin:5px 0;color:#00574e}
+.readout p,.line-hint{margin:6px 0 0;font-size:15px;line-height:1.75}
+.line-hint{color:var(--slate);margin-top:15px}
+.line-notes,.term-rows{margin:12px 0 0}
+.line-notes dt,.term-rows dt{color:var(--green);font-weight:700}
+.line-notes dd,.term-rows dd{margin:0;border-bottom:1px solid var(--line);padding:0 0 14px}
+.line-notes button{text-align:left;min-height:44px;padding-block:6px}
+.line-notes button[aria-pressed=true] code{background:#ffebc7;color:#803e12}
+.line-notes code{font:600 15px/1.7 var(--mono);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#a0b9af}
+.term-rows dt{margin:15px 0 5px}
+.fan-lab{padding-bottom:16px}
+.fan-views{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0;background:#fafbf8;border-radius:4px;padding:12px 0}
+.fan-views>div{min-width:0}
+.fan-views b{display:block;margin-left:16px;font-size:15px}
+.fan-views svg{width:100%;font:14px var(--mono);fill:var(--ink)}
+.worked{list-style:none;padding:0 0 0 18px;margin:18px 0}
+.worked li{position:relative;border-left:1px solid #7ea59c;padding:0 0 18px 21px}
+.worked li:before{content:"";position:absolute;top:7px;left:-6px;width:11px;height:11px;border-radius:50%;background:#126b60;box-shadow:0 0 0 4px var(--paper)}
+.worked li:last-child{border-color:transparent;padding-bottom:0}
+.worked p{margin-top:2px}
+.unit h3{margin-top:17px;font-size:18px}
+.check-self p:first-child{font-weight:600;margin:0 0 14px}
+.check-self .choice-feedback:empty{display:none}
+.check-self [data-choice=no][aria-pressed=true]{background:#924516;border-color:#924516}
+.lesson-snippet pre:focus-visible{outline:3px solid var(--amber);outline-offset:-3px}
+@media(prefers-reduced-motion:no-preference){
+  .lesson-options button,[data-row]{transition:background-color .18s,color .18s,transform .2s}
+  .lesson-options button:active{transform:scale(.97)}
+  .fan-views path[stroke-width="5"]{transform-box:fill-box;transform-origin:bottom;animation:fan-rise .34s var(--ease)}
+  @keyframes fan-rise{from{transform:scaleY(.1)}}
+}
+@media(max-width:1000px){.quick-code{gap:24px}}
+@media(max-width:900px){.quick-code{display:flex;flex-direction:column;padding:24px 0;max-width:680px;margin:auto}}
+@media(max-width:720px){
+  .lesson-compare,.balance,.fan-lab,.check-self{padding:14px 13px}
+  .lesson-compare p,.readout p,.fan-lab p,.worked p,.line-notes dd,.term-rows dd,.check-self p{font-size:15px}
+  .readout{padding:12px}
+  .lesson-snippet header{padding:3px 12px;font-size:13px}
+  .lesson-snippet pre{padding:12px 13px;white-space:pre-wrap}
+  .lesson-snippet pre code{width:100%}
+  .lesson-snippet code,.lesson-snippet pre,.readout pre{font-size:13px}
+  [data-row]{width:100%;vertical-align:top}
+  .lesson-options button{padding:8px;font-size:14px}
+  .fan-views{grid-template-columns:1fr}
+  .memory-strip>div:first-child{font-size:12px}
+  .memory-strip small,.fan-lab small{font-size:13px}
+  .worked{padding-left:7px}
+  .dial-label{flex-wrap:wrap}
+  .output p{min-width:0}
+  .lead>p{font-size:15px}
+}
+@media print{.lesson-snippet pre{white-space:pre-wrap}.lesson-snippet pre code{width:auto}}

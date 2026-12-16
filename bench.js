@@ -9,7 +9,8 @@
   const stage=$('#stage'),desk=$('#desk'),tabKey='river.mcu-explore.preference';
   const icon='<svg class="arrow" viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>';
   const safe=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-  const sections=['面向场景','解决的问题','为什么值得学','核心原理','成熟实现','MCU 迁移','C 语言实践','工程取舍','实验验证','面试追问','延伸方向'];
+  const reader=window.RiverReader;
+  const sections=['先看懂数据','一步步推算','对照 C 代码','换个条件试试','背后的原理','在电脑上复现','放到开发板上','代价与验证','工程追问','开源实现','下一次练习'];
   let active=chapters[0],shown='',remember='',observer=null,cancelShape=null,timer=0;
   const values={}, readback=new Map();
   const total=String(chapters.length).padStart(2,'0');
@@ -202,6 +203,7 @@
         {transform:'translateY(0)',opacity:1}],{duration:245,easing:'cubic-bezier(.23,1.35,.43,1)'});
     }
     values[active.id]=n;
+    reader.paint(active,n,copyDelay,r);
   }
   function stop(){
     clearTimeout(timer);timer=0;
@@ -222,14 +224,14 @@
     const [label,lo,hi,initial,challenge]=c.lab;
     // 让「时间戳」等技术词在窄屏中保持完整。
     const title=c.id==='dma'?c.title.replace(/(.*，)(为什么旧时间戳)(.*)/,'<span>$1</span><span>$2</span><span>$3</span>'):c.title.replace('，','，<wbr>');
-    const body=home?c.context:c.problem;
+    const body=c.context;
     stage.innerHTML='<section class="blueprint"><div class="wrap intro">'+
-      '<div class="lead"><div class="meta"><span class="light"></span>'+reason+'<i></i>'+c.area+'</div>'+
+      '<div class="lead"><div class="meta"><span class="light"></span>'+reason+'<i></i>'+c.scene+'</div>'+
       '<h1>'+title+'</h1><p>'+body+'</p>'+
       '<div class="output"><b>实验目标</b><p>'+c.goal+'</p></div>'+
-      '<div class="lead-actions"><a class="action" '+(home?'href="'+c.href+'"':'href="#'+c.id+'" data-read')+'>'+(home?'进入专题':'阅读原理')+icon+'</a>'+
+      '<div class="lead-actions"><a class="action" '+(home?'href="'+c.href+'"':'href="#'+c.id+'" data-read')+'>'+(home?'跟着例子学':'从头推一遍')+icon+'</a>'+
       (home?'<button class="shuffle" data-step="1">换个实验 <span>↻</span></button>':'<a class="shuffle" href="#map">全部专题 ↗</a>')+'</div>'+
-      (c.id!=='dma'&&(home||['arena','clock','reclaim'].includes(c.id))?'<a class="dma-link" href="#dma">进阶实验　DMA 双缓冲为何读错帧？ ↗</a>':'')+'</div>'+
+      '</div>'+
       '<div class="device" data-lab="'+c.id+'"><div class="device-head">'+glyph(c)+'<span class="no">FIG. '+seq(c)+'</span><span>交互推演</span><i></i><output id="value" for="'+(c.id==='dma'?'dial copy-delay':'dial')+'"></output></div>'+
       '<div class="drawing"></div>'+
       '<div class="dial-panel"><div class="dial-label"><label for="dial">'+label+'</label><output id="dialValue" for="dial"></output>'+
@@ -297,7 +299,19 @@
     bench(c,'home','自由探索',d);
     if(focus)$(focus)?.focus({preventScroll:true});
     all('.plate').forEach(n=>n.classList.toggle('is-active',n.dataset.key===c.id));
-    const hint=$('#reason',desk);if(hint)hint.textContent=c.tryIt;
+    mountReader(c,true);
+  }
+  // 首屏选题与文章均可直接读代码。在正文里切换用例时也更新上方图形，
+  // 不移动阅读位置，不重复挂载首页目录或改变搜索框内容。
+  function mountReader(c,home){
+    if(home)$('#first-lesson').innerHTML=reader.snippet(c,true);
+    reader.bind(c,(n,s)=>{
+      stop();
+      if(c.id==='dma')copyDelay=s;
+      plot(window.RiverModel[c.id],n,true);
+    });
+    const n=values[c.id];
+    reader.paint(c,n,copyDelay,window.RiverModel[c.id](n,copyDelay));
   }
   function move(node){
     node?.scrollIntoView({block:'start',behavior:reduced()?'instant':'smooth'});
@@ -318,15 +332,16 @@
   };
   const glyph=c=>'<svg class="glyph" viewBox="0 0 56 46" aria-hidden="true"><path d="'+symbols[c.id]+'"/></svg>';
   function map(c){
-    desk.innerHTML='<div class="recommend"><b>先试一步</b><span id="reason">'+c.tryIt+'</span></div>'+
+    desk.innerHTML='<section id="first-lesson" aria-label="当前实验代码"></section>'+
       '<section id="overview" tabindex="-1"><div class="map-head"><h2>知识地图</h2><span>'+total+' 个专题 · '+total+' 份 C 实验</span><label class="lookup"><span>⌕</span><input type="search" aria-label="搜索软件专题" placeholder="搜技术或问题，如 DMA 错帧"></label></div>'+
       '<div class="catalog">'+chapters.map(t=>'<a href="'+t.href+'" data-key="'+t.id+'" class="plate '+(c===t?'is-active':'')+'"><div class="mini"><svg viewBox="0 0 56 46" aria-hidden="true"><path d="'+symbols[t.id]+'"/></svg></div><div><span class="plate-id">'+t.letter+'　/　'+t.area+'</span><h3>'+t.title+'</h3><p class="outcome"><span>'+t.scene+'</span> · '+t.ability+'</p></div>'+icon+'</a>').join('')+'</div><p id="no-match" hidden>换一个词试试，例如「内存」「回放」「时钟」。</p></section>'+
-      '<section class="method" id="notes" tabindex="-1"><h2>实验说明</h2><div><p>先拖动图纸下的刻度，试着找出结果刚好改变的位置。进入专题后，可以沿着源码读原理，也可以先下载 C 文件复现实验。</p><p>所有图表均为教学计算。各专题的 C 程序可在主机独立运行，本页没有实机测量数据。只有本人主动自评才会改变学习状态。推荐优先处理疑问和重练，再考虑选题偏好与相邻专题。</p></div></section>';
+      '<section class="method" id="notes" tabindex="-1"><h2>实验说明</h2><div><p>上方可以直接改条件、看结果和 C 代码。进专题后，先用具体数字推一遍，再对照代码和输出。你可以在页面里完成练习，下载程序只在想自己编译时才需要。</p><p>所有图表均为教学计算。各专题的 C 程序可在主机独立运行，本页没有实机测量数据。只有本人主动自评才会改变学习状态。推荐优先处理疑问和重练，再考虑选题偏好与相邻专题。</p></div></section>';
+    mountReader(c,true);
     $('.lookup input').oninput=e=>{
       const terms=e.target.value.trim().toLowerCase().split(/\s+/);
       const items=all('.plate');
       items.forEach((n,i)=>{
-        const t=chapters[i],text=[n.textContent,t.keywords,t.context,t.problem].join(' ').toLowerCase();
+        const t=chapters[i],text=[n.textContent,t.keywords,t.context,t.problem,t.learn.terms.flat().join(' '),t.learn.code].join(' ').toLowerCase();
         n.hidden=!terms.every(term=>text.includes(term));
       });
       $('#no-match').hidden=items.some(n=>!n.hidden);
@@ -348,7 +363,7 @@
     }).join('');
   }
   function practice(c){
-    return '<p>'+c.practice+'</p><p>先下载文件，进入下载目录，用支持 C11 的编译器编译。下面的命令适用于已配置 GCC 的终端。Windows 上可以把第二行换成 <code>.\\'+c.id+'.exe</code>。</p>'+
+    return '<p>'+c.practice+'</p><p>如想复现上面的输出，下载完整程序并在所在文件夹打开终端。第一行用 GCC 编译器把 C 代码变成可运行的程序，第二行运行它。电脑需要已安装 GCC。Windows 上把第二行换成 <code>.\\'+c.id+'.exe</code>。</p>'+
       '<div class="codebox"><header><b>主机实验 · C11</b><a download href="lab/'+c.id+'.c">下载 '+c.id+'.c ↓</a></header><pre>gcc -std=c11 -Wall -Wextra '+c.id+'.c -o '+c.id+'\n./'+c.id+'</pre></div>'+
       '<details class="source-code"><summary>查看完整程序</summary><pre>正在读取本地文件…</pre></details>'+
       '<h3>预期输出节选</h3><pre class="stdout">'+safe(c.output)+'</pre>';
@@ -357,14 +372,18 @@
     // 主线沿用学习推荐的 to。另列一条可迁移到其他场景的练习，避免在互相关联的两篇之间往返。
     const next=chapter(c.to),related=chapter(c.related[0]);
     const p=s=>'<p>'+s+'</p>';
-    const list=[p(c.context),p(c.problem),p(c.why),c.principle.map(p).join(''),sourceLinks(c),p(c.port),practice(c),p(c.trade),p(c.test),p(c.interview),p(c.next)];
+    const list=[reader.intro(c),reader.worked(c),reader.snippet(c),reader.quiz(c),
+      p(c.why)+c.principle.map(p).join(''),practice(c),p(c.port),
+      p(c.trade)+'<h3>怎么验证</h3>'+p(c.test),p(c.interview)+'<div class="balance"><b>参考答案</b>'+p(c.answer)+'</div>',
+      (c.id==='arena'?'<p>核对单位与频率刻度　<a class="lesson-link" href="https://physics.nist.gov/cuu/pdf/sp330.pdf#page=24">二进制容量单位</a> · <a class="lesson-link" href="https://numpy.org/doc/stable/reference/generated/numpy.fft.rfftfreq.html">频率格的计算</a></p>':'')+sourceLinks(c),p(c.next)];
     desk.innerHTML='<div class="article-layout" id="reading-start" tabindex="-1"><aside><nav aria-label="专题目录"><strong>阅读路线</strong>'+
       sections.map((s,i)=>'<button data-part="'+i+'"><small>'+String(i+1).padStart(2,'0')+'</small>'+s+'</button>').join('')+'<a href="#map">← 返回地图</a></nav></aside>'+
-      '<article><div class="status"><span>可运行的主机模型</span><span>开发板待实测</span>'+(c.id==='isolate'?'<span>能力隔离需专用硬件</span>':'')+'</div>'+
+      '<article><div class="status"><span>电脑模拟 · 教学数据</span><span>未在开发板实测</span>'+(c.id==='isolate'?'<span>只演示内存访问规则</span>':'')+'</div>'+
       list.map((html,i)=>'<section class="unit" tabindex="-1"><h2><small>'+String(i+1).padStart(2,'0')+'</small>'+sections[i]+'</h2>'+html+'</section>').join('')+
       '<div data-river-lesson="'+c.title+'"></div><a class="follow" href="'+next.href+'"><span>继续研究 · '+next.scene+'</span><b>'+next.title+'</b><p>'+c.bridge+'</p>'+icon+'</a>'+
       '<a class="parallel" href="'+related.href+'"><span>换个场景</span><b>'+c.related[1]+'</b>'+icon+'</a></article></div>'+
       '<nav class="readnav" aria-label="阅读操作"><select aria-label="选择章节">'+sections.map((s,i)=>'<option value="'+i+'">'+(i+1)+'　'+s+'</option>').join('')+'</select><button id="back-top">回到推演 ↑</button><a href="#map">知识地图</a></nav>';
+    mountReader(c,false);
     const units=all('.unit'),buttons=all('[data-part]');
     const sync=i=>{
       buttons.forEach((b,j)=>b.setAttribute('aria-current',i===j?'location':'false'));

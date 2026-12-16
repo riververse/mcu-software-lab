@@ -43,6 +43,13 @@ for(const [i,t] of lessons.entries()){
   }
   const file=path.join(__dirname,'lab',t.id+'.c');
   assert(fs.existsSync(file));
+  // 页面节选必须能从下载源码直接找到，读者复制后不会碰到另一份实现。
+  const lesson=t.learn;
+  for(const k of ['start','heading','code','transfer'])assert(lesson[k].trim(),t.id+' / '+k);
+  for(const k of ['terms','walk','notes'])assert(lesson[k].length>=2&&lesson[k].every(row=>row.length===2&&row.every(v=>v.trim())));
+  assert(lesson.quiz.length===5&&lesson.quiz.every(v=>v.trim())&&lesson.quiz[1]!==lesson.quiz[2]);
+  assert(t.answer.length>10&&fs.readFileSync(file,'utf8').replaceAll('\r','').includes(lesson.code),t.id+' / 代码片段');
+  if(t.id==='arena')assert(lesson.start.includes('风扇')&&t.trade.includes('0 字节'));
   if(compile){
     // 每次使用操作系统生成的私有临时目录。只清理本次构建的单个可执行文件。
     const temp=fs.mkdtempSync(path.join(os.tmpdir(),'river-mcu-'));

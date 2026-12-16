@@ -2,23 +2,23 @@
 
 [打开实验台](https://riververse.github.io/mcu-software-lab/) · [江河奔涌总首页](https://riververse.github.io/signal-learning-lab/start/)
 
-从已经会做 MCU 开发的读者出发，研究操作系统、编译器、并发理论与分布式计算的方法如何移植到微控制器。实验台的图纸、算法和九个 C11 示例均为独立教学实现，使用合成数据。所有演示在浏览器或开发电脑上运行，未在物理 MCU 上验证。没有将上游项目代码编入示例。
+从看得见的问题入手，先推一组具体数字，再用 C 程序研究内存、并发和时间。正文会解释微控制器（MCU）上会遇到的术语。实验台的图纸、算法和九个 C11 示例均为独立教学实现，使用合成数据。所有演示在浏览器或开发电脑上运行，未在物理 MCU 上验证。没有将上游项目代码编入示例。
 
 ## 先试一次
 
-打开 [三块缓冲的 SRAM 布局](https://riververse.github.io/mcu-software-lab/#arena)，将 A 的最后使用时刻从第 3 步移动到第 4 步。C 的首地址相对内存池基址从 0 变到 7 KiB，模型所需空间随之从 7 变到 9 KiB。下载 [arena.c](lab/arena.c)，用主机编译器重现两种布局。若要在板上复核，请记录每块缓冲的实际读写和 DMA 完成时刻，并检查链接映射、对齐及栈深。
+打开 [风扇振动监测](https://riververse.github.io/mcu-software-lab/#arena)，对照同一段振动的波形和频谱。把原始读数 A 的最后使用时间从第 3 步挪到第 4 步，观察发送区 C 为什么必须换位置。第 3 步读完时，三块共需 7 KiB，刚好装下。第 4 步还在读时，三块共需 9 KiB。用随课 [arena.c](lab/arena.c) 的首字节实验确认覆盖，再看程序如何把两次布局列出来。
 
 | 专题 | 对应实验 |
 |---|---|
-| E · [编译器与静态资源规划](https://riververse.github.io/mcu-software-lab/#arena) | [三块缓冲，能不能共用一片 SRAM？](lab/arena.c) |
-| F · [高级并发与内存模型](https://riververse.github.io/mcu-software-lab/#reclaim) | [中断还在读，旧参数块何时能回收？](lab/reclaim.c) |
-| G · [分布式嵌入式系统](https://riververse.github.io/mcu-software-lab/#clock) | [两颗 MCU 的时间戳差了多少？](lab/clock.c) |
-| A · [操作系统内核与软件隔离](https://riververse.github.io/mcu-software-lab/#isolate) | [给算法一片内存，怎样划清权限？](lab/isolate.c) |
-| H · [运行时诊断与边缘计算](https://riververse.github.io/mcu-software-lab/#replay) | [同一段输入，为什么模型复现不了？](lab/replay.c) |
-| D · [形式化验证与程序正确性](https://riververse.github.io/mcu-software-lab/#check) | [迟到的确认，能让新请求误通过吗？](lab/check.c) |
-| C · [确定性计算与响应式编程](https://riververse.github.io/mcu-software-lab/#logical) | [采样与量程同时更新，这帧该用哪组参数？](lab/logical.c) |
-| B · [虚拟机与动态运行时](https://riververse.github.io/mcu-software-lab/#budget) | [给插件一笔预算，能按时交还 CPU 吗？](lab/budget.c) |
-| I · [采集时序与缓冲所有权](https://riververse.github.io/mcu-software-lab/#dma) | [DMA 双缓冲交替写入，为什么旧时间戳会配上新数据？](lab/dma.c) |
+| E · [编译器与静态资源规划](https://riververse.github.io/mcu-software-lab/#arena) | [内存差了 2 KiB，能保住全部采样吗？](lab/arena.c) |
+| F · [高级并发与内存模型](https://riververse.github.io/mcu-software-lab/#reclaim) | [只改了一套参数，为什么读出了第三种结果？](lab/reclaim.c) |
+| G · [分布式嵌入式系统](https://riververse.github.io/mcu-software-lab/#clock) | [两块板同时记时，为什么会越差越多？](lab/clock.c) |
+| A · [操作系统内核与软件隔离](https://riververse.github.io/mcu-software-lab/#isolate) | [只多读一个字节，平均值会错多少？](lab/isolate.c) |
+| H · [运行时诊断与边缘计算](https://riververse.github.io/mcu-software-lab/#replay) | [同样三次读数，为什么重跑就不报警了？](lab/replay.c) |
+| D · [形式化验证与程序正确性](https://riververse.github.io/mcu-software-lab/#check) | [等了两次才收到回复，它在回答哪一次？](lab/check.c) |
+| C · [确定性计算与响应式编程](https://riververse.github.io/mcu-software-lab/#logical) | [同样的读数和挡位，为什么会算出两个数？](lab/logical.c) |
+| B · [虚拟机与动态运行时](https://riververse.github.io/mcu-software-lab/#budget) | [算出了 11，为什么屏幕上还是 7？](lab/budget.c) |
+| I · [采集时序与缓冲所有权](https://riververse.github.io/mcu-software-lab/#dma) | [明明存了第一组的位置，怎么读到了第三组？](lab/dma.c) |
 
 ## 缓冲区进阶实验
 
@@ -69,6 +69,7 @@ Windows 已安装 Python 启动器时，将 `python3` 换成 `py -3`。两种预
 ## 内容维护
 
 - `index.html`、`ink.css` 和 `bench.js` 控制导航、实验台、教学页和阅读目录。滑杆支持方向键，图纸区域支持横扫切题。减少动态效果时，逐步动画变为手动步进。
+- `reader.js` 和 `reader.css` 提供正文算例、对照实验、C 片段和自测。改动 C 文件时同时更新 `learn.code` 和行内说明，以免示例与下载不一致。
 - `chapters.js` 存放场景、问题、学习价值、原理、成熟实现、迁移条件、C 实践、工程取舍、验证、面试思路和延伸路线。`models.js` 将参数计算为 SVG 与解释，`lab/` 存放 C 文件。
 - `updates.json` 提供总首页读取的标题、日期、关键词与路由。发布时保持 id 不变，避免已有自评失去对应课程。新增专题要同步更新目录、图形、测试和文章数量。
 - `sources.js` 固定到实际查阅的提交。更新版本时请检查具体代码、许可证和目标环境，重新核对行号。网页中的实验不代表上游软件的全部实现。
