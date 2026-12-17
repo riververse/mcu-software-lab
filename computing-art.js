@@ -65,7 +65,8 @@
           return g(node,`class="csa-swap" style="--csa-x:${u-x}px;--csa-y:${v-y}px;--csa-bend:${j===index?-15:15}px"`);
         }
         return pop(node,j===index);
-      })+line('M209 36h27m-7 -5l7 5 -7 5',mint)+txt(247,36,'最早提醒',mint,15,500,'start')+
+      // 新提醒尚在上浮时，根节点仍是旧值，不能用它决定下一次响铃时间。
+      })+line('M209 36h27m-7 -5l7 5 -7 5',mint)+txt(247,36,i===1||i===2?'根待更新':'最早提醒',mint,15,500,'start')+
         dot(34,35,15,'none',gold)+line('M34 25v10l7 5m-19 -20l-5 5m29 -5l5 5M26 48l-4 6m20 -6l4 6',gold,2)+txt(64,35,'分钟',muted,14,500,'start');
     },
     hash(i,cells){
