@@ -5,7 +5,7 @@
   <style>@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0d2236">
-  <meta name="description" content="从内存复用、DMA 双缓冲和分布式时钟入手，看操作系统、编译器与运行时的思想如何落到 MCU。九个可操作模型，九个可编译的 C 实验。">
+  <meta name="description" content="逐步看懂指针、数据结构、操作系统、编译器、虚拟机与形式化验证。16 讲软件原理含 Python 示例，9 个工程实验含可编译的 C 代码。">
   <title>MCU 软件技术探索实验室 · RIVER</title>
   <link rel="icon" href="die.svg" type="image/svg+xml">
   <link rel="stylesheet" href="ink.css?v=reader1">
@@ -16,7 +16,11 @@
   <script defer src="models.js?v=reader1"></script>
   <link rel="stylesheet" href="reader.css?v=reader1">
   <script defer src="reader.js?v=reader1"></script>
-  <script defer src="bench.js?v=reader1" blocking="render"></script>
+  <link rel="stylesheet" href="computing.css?v=cs1">
+  <script defer src="computing-data.js?v=cs1"></script>
+  <script defer src="computing-art.js?v=cs1"></script>
+  <script defer src="computing.js?v=cs1"></script>
+  <script defer src="bench.js?v=cs1" blocking="render"></script>
   <script defer src="assets/river/nav.js"></script>
   <script defer src="assets/river/study.js?v=proof1"></script>
 </head>
@@ -26,7 +30,7 @@
   <div class="wrap">
     <a class="river" data-river-home href="https://riververse.github.io/signal-learning-lab/start/" title="回到江河奔涌"><svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M1 7Q6 1 16 5T31 3M1 14Q6 8 16 12T31 10M1 21Q6 15 16 19T31 17"/></svg>RIVER</a>
     <a class="brand" href="#home">MCU 软件技术探索实验室</a>
-    <nav aria-label="实验室导航"><a href="#home">实验台</a><a href="#map">知识地图</a><a href="#method">实验说明</a></nav>
+    <nav aria-label="实验室导航"><a href="#home">软件原理</a><a href="#lab">工程实验</a><a href="#map">工程目录</a></nav>
   </div>
 </header>
 <main id="read" tabindex="-1">

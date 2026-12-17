@@ -1,6 +1,21 @@
 # MCU 软件技术探索实验室
 
-[打开实验台](https://riververse.github.io/mcu-software-lab/) · [江河奔涌总首页](https://riververse.github.io/signal-learning-lab/start/)
+[软件原理](https://riververse.github.io/mcu-software-lab/) · [工程实验](https://riververse.github.io/mcu-software-lab/#lab) · [江河奔涌总首页](https://riververse.github.io/signal-learning-lab/start/)
+
+## 软件原理读本
+
+默认打开尚未读懂的第一讲，有待解决的问题或再练记录时优先回到对应内容。进度与疑问只在浏览器本地保存。在目录里可以随时换课。每一讲可逐步演示、下载 Python 3 标准库示例、核对输出、重做自测。
+
+| 从哪里开始 | 接下来能学什么 |
+|---|---|
+| [变量与数据结构](https://riververse.github.io/mcu-software-lab/#cs-address) | 地址与指针、调用栈、二叉最小堆、哈希冲突 |
+| [操作系统与并发](https://riververse.github.io/mcu-software-lab/#cs-scheduler) | 时间片、最小权限、读复制更新、优先级反转 |
+| [编译器与虚拟机](https://riververse.github.io/mcu-software-lab/#cs-parse) | 语法树、字节码、寄存器分配、推理运行时 |
+| [时间与形式化验证](https://riververse.github.io/mcu-software-lab/#cs-logical-time) | 事件因果、同步反应式编程、不变量、有界模型检查 |
+
+原理课的图解和动图均为原创教学演示。模型中的内存位置、时长与调度顺序只说明规则。原始参考资料见各讲末尾。用 `node test.cjs --python` 可在本机执行读本内置的 16 个示例并逐一核对输出。需要名为 `python` 的 Python 3 命令。
+
+## 工程实践
 
 从看得见的问题入手，先推一组具体数字，再用 C 程序研究内存、并发和时间。正文会解释微控制器（MCU）上会遇到的术语。实验台的图纸、算法和九个 C11 示例均为独立教学实现，使用合成数据。所有演示在浏览器或开发电脑上运行，未在物理 MCU 上验证。没有将上游项目代码编入示例。
 

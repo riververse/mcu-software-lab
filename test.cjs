@@ -8,7 +8,26 @@ const manifest=require('./updates.json');
 assert.equal(lessons.length,9);
 assert.equal(new Set(lessons.map(t=>t.letter)).size,lessons.length);
 assert.equal(new Set(lessons.map(t=>t.id)).size,lessons.length);
-assert.equal(manifest.length,lessons.length);
+require('./computing-data.js');
+const theory=window.RiverTheory;
+assert.equal(theory.length,16);
+assert.equal(manifest.length,lessons.length+theory.length);
+assert.equal(new Set(manifest.map(r=>r.id)).size,manifest.length);
+for(const [i,t] of theory.entries()){
+  const row=manifest[lessons.length+i];
+  assert.equal(row.href,'#cs-'+t.id);
+  assert.equal(row.title,t.title);
+  assert.match(t.source[1],/^https:\/\//);
+  assert(t.steps.length>=4&&t.idea.length>=2&&t.code&&t.output);
+  assert.equal(t.quiz.length,5);assert.notEqual(t.quiz[1],t.quiz[2]);
+  for(const [name,op,cells,pos,note] of t.steps){
+    assert(name&&op&&note&&Number.isInteger(pos)&&pos>=0&&pos<cells.length);
+  }
+  if(process.argv.includes('--python')){
+    const result=execFileSync('python',['-I','-X','utf8','-c',t.code],{encoding:'utf8',timeout:6000});
+    assert.equal(result.replaceAll('\r','').trimEnd(),t.output.trimEnd(),t.id);
+  }
+}
 const compile=process.argv.includes('--cc');
 let count=0;
 for(const [i,t] of lessons.entries()){

@@ -415,6 +415,13 @@
     const id=location.hash.slice(1);
     const c=chapter(id);
     observer?.disconnect();stop();
+    // 原理课程独立维护逐步演示。保留九个原工程地址及原有实验状态。
+    if(window.RiverComputing?.render(id)){
+      shown='home';
+      all('.mast nav a').forEach(n=>n.setAttribute('aria-current',n.hash==='#home'?'page':'false'));
+      window.scrollTo(0,0);$('#read').focus({preventScroll:true});
+      return;
+    }
     const [,reason]=choose();
     if(c){
       document.title=c.title+' · MCU 软件技术探索实验室';
@@ -425,7 +432,7 @@
       bench(selected,'home',reason,shown?-1:0);map(selected);
     }
     shown=id||'home';
-    all('.mast nav a').forEach(n=>n.setAttribute('aria-current',n.hash==='#'+shown?'page':'false'));
+    all('.mast nav a').forEach(n=>n.setAttribute('aria-current',n.hash==='#'+(c?'lab':shown)?'page':'false'));
     const target=id==='map'?$('#overview'):id==='method'?$('#notes'):null;
     if(target){target.scrollIntoView();target.focus({preventScroll:true})}
     else{window.scrollTo(0,0);$('#read').focus({preventScroll:true})}
