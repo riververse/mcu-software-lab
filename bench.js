@@ -404,6 +404,9 @@
     d.ontoggle=async()=>{
       if(!d.open||loaded)return;
       try{
+        // 离线读本直接带有配套源码，file: 页面无需启动本地服务器。
+        const copy=window.RiverOfflineC?.[c.id];
+        if(copy){$('pre',d).textContent=copy;loaded=true;return}
         const res=await fetch('lab/'+c.id+'.c');
         if(!res.ok)throw Error();
         $('pre',d).textContent=await res.text();loaded=true;
@@ -415,10 +418,13 @@
     const id=location.hash.slice(1);
     const c=chapter(id);
     observer?.disconnect();stop();
-    // 原理课程独立维护逐步演示。保留九个原工程地址及原有实验状态。
-    if(window.RiverComputing?.render(id)){
-      shown='home';
-      all('.mast nav a').forEach(n=>n.setAttribute('aria-current',n.hash==='#home'?'page':'false'));
+    // 按稳定路由区分每日方法、系统推演和旧原理备查。先释放上一节的动画和监听。
+    const methods=['','home','read'].includes(id)||/^way-\d+$/.test(id);
+    const theory=window.RiverComputing?.render(methods?'stop':id);
+    const proof=window.RiverDepthView?.render(id.startsWith('proof-')?id.slice(6):'');
+    if(theory||proof||(methods&&window.RiverMethods.render(id.slice(4)))){
+      shown=proof?'proof-offset':theory?'theory':'home';
+      all('.mast nav a').forEach(n=>n.setAttribute('aria-current',n.hash==='#'+shown?'page':'false'));
       window.scrollTo(0,0);$('#read').focus({preventScroll:true});
       return;
     }
@@ -432,7 +438,7 @@
       bench(selected,'home',reason,shown?-1:0);map(selected);
     }
     shown=id||'home';
-    all('.mast nav a').forEach(n=>n.setAttribute('aria-current',n.hash==='#'+(c?'lab':shown)?'page':'false'));
+    all('.mast nav a').forEach(n=>n.setAttribute('aria-current',n.hash==='#lab'?'page':'false'));
     const target=id==='map'?$('#overview'):id==='method'?$('#notes'):null;
     if(target){target.scrollIntoView();target.focus({preventScroll:true})}
     else{window.scrollTo(0,0);$('#read').focus({preventScroll:true})}

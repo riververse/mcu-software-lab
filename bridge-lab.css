@@ -1,0 +1,138 @@
+/* 接线图跟随所在列的宽度。按钮选择器显式兼容首页 #today 的默认按钮色，避免深色底上文字失去对比。 */
+.rv-bridge{
+  --rb-type:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --rb-mono:"Cascadia Mono",Consolas,monospace;
+  --rb-green:#82f0ce;--rb-gold:#ffd08a;--rb-line:#355968;--rb-ink:#163541;
+  container:rb / inline-size;max-width:100%;min-width:0;font:15px/1.7 var(--rb-type);
+  color:var(--rb-ink);text-align:left;letter-spacing:normal
+}
+.rv-bridge *,.rv-bridge ::before,.rv-bridge ::after{box-sizing:border-box}
+.rv-bridge :is(button,a,summary){cursor:pointer;touch-action:manipulation;text-decoration:none}
+.rv-bridge :is(button,a,summary,pre):focus-visible{outline:3px solid #ff9c53;outline-offset:3px}
+.rv-bridge button{
+  appearance:none;border:0;padding:0;margin:0;width:auto;min-height:40px;
+  color:inherit;font:600 14px/1.35 var(--rb-type);background:none;border-radius:5px;
+  transition:color .22s,background .22s,border-color .22s,transform .19s
+}
+.rv-bridge button:active{transform:scale(.96)}
+.rv-bridge .rb-board{
+  --gutter:clamp(14px,4.2cqi,32px);
+  padding:12px var(--gutter) 0;color:#ecf8f3;border-radius:12px;
+  background:radial-gradient(ellipse at 50% 38%,#0f525b88,transparent 70%),linear-gradient(140deg,#102b3e,#092634 64%,#0c3040)
+}
+:is(#today,body) .rv-bridge .rb-head,.rv-bridge .rb-run,.rv-bridge .rb-actions{display:flex;gap:5px;align-items:center}
+:is(#today,body) .rv-bridge .rb-head{border-bottom:1px solid var(--rb-line);padding-bottom:10px}
+:is(#today,body) .rv-bridge .rb-head button{padding:0 14px;color:#c2d7dd;font-weight:500}
+:is(#today,body) .rv-bridge .rb-head button[aria-pressed=true]{background:#2b505a;color:#fff;font-weight:700}
+:is(#today,body) .rv-bridge .rb-head .rb-reset{margin-left:auto;padding:0 2px 0 10px;font-size:13px}
+.rv-bridge .rb-labels,.rv-bridge .rb-wiring{
+  display:grid;grid-template-columns:26% 20% 26%;justify-content:space-between;text-align:center;align-items:center
+}
+.rv-bridge .rb-labels{font-size:13px;color:#b7d2d5;letter-spacing:.05em;padding:16px 0 7px}
+.rv-bridge .rb-wiring{position:relative;isolation:isolate;margin-bottom:14px}
+.rv-bridge .rb-wiring::before{
+  content:"";position:absolute;inset:0 8%;z-index:-2;
+  background:radial-gradient(circle,#72b6bd52 .75px,transparent 1px) center/14px 14px;
+  mask-image:linear-gradient(90deg,transparent,#000 30% 70%,transparent)
+}
+.rv-bridge .rb-wiring svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;overflow:visible}
+.rv-bridge .rb-wiring path{fill:none;stroke:#487681;stroke-width:1.6;stroke-linecap:round}
+.rv-bridge .rb-wiring path.rb-missing{opacity:.65;stroke-dasharray:3 6}
+.rv-bridge .rb-wiring path.rb-on{stroke:var(--rb-green);stroke-width:2.5}
+.rv-bridge .rb-wiring path.rb-on[data-leg^="1"]{stroke:var(--rb-gold)}
+:is(#today,body) .rv-bridge .rb-side{display:grid;grid-auto-rows:54px;align-items:center;min-width:0}
+:is(#today,body) .rv-bridge .rb-side button{min-height:44px;background:#163945;color:#cde3e8;border:1px solid #39606b;border-radius:7px;font-size:15px}
+:is(#today,body) .rv-bridge .rb-side .rb-add{border-style:dashed;background:#102e3d;color:#bfd7d9;border-color:#62818b;font-size:14px}
+:is(#today,body) .rv-bridge .rb-side button[aria-pressed=true]{color:#082d38;background:var(--rb-green);border-color:transparent}
+:is(#today,body) .rv-bridge .rb-side button[data-side="1"][aria-pressed=true]{background:var(--rb-gold)}
+.rv-bridge .rb-port{
+  display:grid;align-content:center;gap:4px;position:relative;
+  padding:12px 2px;border-radius:8px;border:1px solid #7ca8ab;box-shadow:0 0 0 5px #ace4d50e;
+  background:#163e49;color:#dcf2ef;font-size:13px;line-height:1.45
+}
+.rv-bridge .rb-port code{font:700 clamp(14px,2.3cqi,17px)/1.35 var(--rb-mono);background:none;color:white;padding:0}
+.rv-bridge .rb-port::before,.rv-bridge .rb-port::after{
+  position:absolute;top:50%;content:"";width:8px;height:8px;border-radius:50%;border:1px solid #0f3d49;
+  background:var(--rb-green);left:-5px;transform:translateY(-50%)
+}
+.rv-bridge .rb-port::after{left:auto;right:-5px;background:var(--rb-gold)}
+.rv-bridge .rb-run{justify-content:space-between;gap:10px;background:#061f2c85;padding:12px 16px;border-radius:7px}
+.rv-bridge .rb-run [role=status]{min-width:0;font-size:14px;color:#c2d9df}
+.rv-bridge .rb-run b{display:block;color:#f1fcfc;font-size:15px}
+.rv-bridge .rb-run .rb-trace{
+  display:block;background:none;padding:3px 0;color:var(--rb-green);white-space:normal;
+  font:13px/1.55 var(--rb-mono);overflow-wrap:anywhere
+}
+:is(#today,body) .rv-bridge .rb-break{flex:none;font-weight:500;padding:0 12px;border:1px solid #b88f61;color:var(--rb-gold)}
+.rv-bridge.rb-failed .rb-run{background:#483631}
+.rv-bridge.rb-failed .rb-run [role=status]{color:#ffe2c1}
+.rv-bridge.rb-failed .rb-run .rb-trace{color:var(--rb-gold)}
+:is(#today,body) .rv-bridge.rb-failed .rb-break{border-color:var(--rb-gold);color:#3b2d1c;background:var(--rb-gold)}
+.rv-bridge .rb-metrics{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:16px 0 19px;line-height:1.5}
+.rv-bridge .rb-metrics>div+div{border-left:1px solid var(--rb-line)}
+.rv-bridge .rb-metrics small{font-size:13px;color:#bdd2d8}
+.rv-bridge .rb-metrics b{display:block;margin-top:3px;font:600 clamp(15px,2.9cqi,22px)/1.3 var(--rb-mono);letter-spacing:-.04em}
+.rv-bridge .rb-metrics>div:nth-child(2) b{color:var(--rb-green)}
+.rv-bridge .rb-metrics>div:last-child b{color:var(--rb-gold)}
+.rv-bridge .rb-take,.rv-bridge .rb-guide{margin:14px 0;line-height:1.85;text-wrap:pretty}
+.rv-bridge .rb-source{margin:0 0 16px;background:#edf2ec;border-radius:6px;font-size:15px;overflow-wrap:anywhere}
+.rv-bridge .rb-source summary{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:12px 15px;font-weight:700;color:#0b5d54;list-style:none
+}
+.rv-bridge .rb-source summary::-webkit-details-marker{display:none}
+.rv-bridge .rb-source summary::after{
+  content:"";display:block;width:9px;height:9px;margin:0 4px 5px 0;
+  border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)
+}
+.rv-bridge .rb-source[open] summary::after{margin-block:5px 0;transform:rotate(225deg)}
+.rv-bridge .rb-guide{margin-top:0;padding-inline:15px}
+:is(#today,body) .rv-bridge .rb-actions{background:#163b49;color:white;padding:3px 15px;font-size:14px;gap:16px}
+:is(#today,body) .rv-bridge .rb-actions b{margin-right:auto;font-family:var(--rb-mono)}
+:is(#today,body) .rv-bridge .rb-actions :is(a,button){color:#a1f1dc;font-size:14px;font-weight:500}
+:is(#today,body) .rv-bridge .rb-actions a{line-height:40px}
+.rv-bridge .rb-source pre{
+  background:#0e2937;color:#e4f7fa;font:14px/1.72 var(--rb-mono);
+  max-width:100%;max-height:min(52svh,420px);overflow:auto;white-space:pre;tab-size:4;
+  margin:0;padding:14px 18px;scrollbar-color:#547782 #0e2937;border:0;border-radius:0
+}
+.rv-bridge .rb-source code{font:inherit;color:inherit;white-space:inherit;background:none;padding:0}
+.rv-bridge .rb-output{padding:12px 16px 4px}
+.rv-bridge .rb-output pre{background:transparent;color:#154f49;padding:3px 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.rv-bridge .rb-refs{font-size:13px;padding:0 16px 14px;line-height:2;color:#46646a}
+.rv-bridge .rb-refs a{color:#086254;text-decoration:underline;text-underline-offset:3px}
+@media (hover:hover){
+  :is(#today,body) .rv-bridge .rb-head button:hover{color:#fff;background:#264b55}
+  :is(#today,body) .rv-bridge .rb-side button:not([aria-pressed=true]):hover{border-color:#92cfcb;color:white;background:#245363}
+  :is(#today,body) .rv-bridge .rb-break:hover{background:#7c4b29;color:#fff3da}
+  .rv-bridge .rb-source :is(button,a,summary):hover{text-decoration:underline;text-underline-offset:4px}
+}
+@container rb (max-width:510px){
+  .rv-bridge .rb-labels,.rv-bridge .rb-wiring{grid-template-columns:27% 28% 27%}
+  .rv-bridge .rb-run{flex-wrap:wrap;padding:11px 12px}
+  :is(#today,body) .rv-bridge .rb-break{width:100%}
+  :is(#today,body) .rv-bridge .rb-head button{padding:0 9px}
+  .rv-bridge .rb-metrics b{letter-spacing:-.075em}
+  .rv-bridge .rb-labels,.rv-bridge .rb-metrics small{font-size:12px;letter-spacing:normal}
+  .rv-bridge .rb-port{font-size:12px}
+  :is(#today,body) .rv-bridge .rb-side button{font-size:14px}
+  .rv-bridge .rb-source summary{font-size:14px;padding:11px 10px}
+  :is(#today,body) .rv-bridge .rb-actions{padding-inline:12px;gap:10px}
+  .rv-bridge .rb-source pre{font-size:13px}
+}
+@container rb (max-width:340px){
+  .rv-bridge .rb-board{--gutter:10px}
+  .rv-bridge .rb-port code{font-size:12px}
+  .rv-bridge .rb-port span{font-size:11px}
+  :is(#today,body) .rv-bridge .rb-side button{font-size:13px}
+  :is(#today,body) .rv-bridge .rb-head button{font-size:13px;padding-inline:5px}
+  .rv-bridge .rb-labels,.rv-bridge .rb-metrics small{font-size:11px}
+  .rv-bridge .rb-metrics b{font-size:14px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .rv-bridge .rb-wiring path.rb-on{animation:rb-current .5s cubic-bezier(.22,.7,.3,1) both}
+  :is(#today,body) .rv-bridge .rb-side button[aria-pressed=true]{animation:rb-snap .34s cubic-bezier(.2,.7,.4,1)}
+  @keyframes rb-current{0%{stroke-dasharray:0 100;opacity:.55}100%{stroke-dasharray:100 0;opacity:1}}
+  @keyframes rb-snap{0%{transform:scale(.97)}66%{transform:scale(1.025)}100%{transform:none}}
+}
+@media (prefers-reduced-motion:reduce){.rv-bridge button{transition:none}}

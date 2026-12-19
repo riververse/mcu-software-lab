@@ -1,5 +1,5 @@
 /* 软件原理的目录和课文。窄屏保留完整选课器，正文按图、状态、操作的顺序阅读。 */
-.cs-book{display:grid;grid-template-columns:245px minmax(0,1fr);gap:clamp(32px,5vw,84px);padding:36px 0 70px;align-items:start}
+.cs-book{display:grid;grid-template-columns:282px minmax(0,1fr);gap:clamp(32px,4vw,68px);padding:36px 0 70px;align-items:start}
 .cs-tree{position:sticky;top:10px;max-height:calc(100dvh - 20px);overflow:auto;scrollbar-width:thin;padding:2px 17px 12px 0;border-right:1px solid var(--line)}
 .cs-tree>div{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:11px}
 .cs-tree h2{font:700 22px/1.4 var(--serif)}
@@ -13,6 +13,12 @@
 .cs-tree nav a:hover{background:#eef0ea}
 .cs-tree nav a[aria-current]{color:#005c4e;background:#dcece5;border-color:#0a7562;font-weight:700}
 .cs-tree b{margin-left:auto;color:var(--green)}
+.cs-tree nav a span{font:inherit;color:inherit}
+.cs-tree em{display:block;color:#496264;font:400 12px/1.65 "Microsoft YaHei",sans-serif;margin-top:2px}
+.cs-tree a[aria-current] em{color:#185950}
+.cs-basics{margin-top:16px;border-block:1px solid var(--line)}
+.cs-basics summary{cursor:pointer;color:var(--green);font-size:14px;font-weight:650;line-height:46px}
+.cs-backstory{margin:24px 0 8px;padding-top:18px;border-top:1px solid var(--line)}
 .cs-picker{display:none}
 #cs-mobile-count{display:block;font-size:12px;font-weight:400;white-space:nowrap}
 .cs-to-lab{display:block;font-weight:600;margin:18px 0;border-top:1px solid var(--line);padding-top:14px;font-size:14px}

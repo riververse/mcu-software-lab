@@ -161,7 +161,7 @@ h1{font-size:clamp(36px,3.52vw,54px);font-weight:650;line-height:1.33;letter-spa
 #no-match{padding:28px 0}
 .method{display:grid;grid-template-columns:1fr 3fr;gap:24px;margin-block:50px;padding:26px 0}
 .method p{color:var(--slate);margin-bottom:12px}
-.foot .wrap{padding:24px 0;gap:25px;font-size:14px}
+.foot .wrap{padding:24px 0;gap:25px;font-size:14px;flex-wrap:wrap}
 .foot span{margin-right:auto;color:#adc8d5}
 /* 文章与边栏 */
 .article-layout{display:grid;grid-template-columns:214px minmax(0,720px);gap:clamp(42px,6vw,100px);max-width:1110px;margin:56px auto}

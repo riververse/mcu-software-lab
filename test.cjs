@@ -11,7 +11,44 @@ assert.equal(new Set(lessons.map(t=>t.id)).size,lessons.length);
 require('./computing-data.js');
 const theory=window.RiverTheory;
 assert.equal(theory.length,16);
-assert.equal(manifest.length,lessons.length+theory.length);
+require('./computing-path.js');
+const reading=window.RiverTheoryPath.order(theory);
+assert.deepEqual(reading.map(x=>x.id).sort(),theory.map(x=>x.id).sort());
+assert.deepEqual(reading.slice(0,2).map(x=>x.id),['priority','rcu']);
+assert.equal(reading.filter(x=>!x.reference).length,12);
+for(const [n,unit] of reading.entries()){
+  assert.equal(unit.reference,n>=12);
+  assert(manifest.some(x=>x.href==='#'+unit.target));
+}
+require('./methods-data.js');require('./method-path.js');require('./method-answers.js');
+const {units,groups}=window.RiverMethodPath;
+const deep=['offset','rta','range','grace','cancel'];
+assert.equal(manifest.length,lessons.length+theory.length+Object.keys(units).length+deep.length);
+assert.equal(groups.length,48);assert.equal(Object.keys(units).length,121);
+assert.deepEqual(groups.flatMap(g=>g.ids).sort((a,b)=>a-b),Object.keys(units).map(Number));
+for(const g of groups){
+  assert(g.ids.length===2||g.ids.length===3);
+  assert(window.RiverMethodAnswers[g.key]?.length>70);
+  for(const id of g.ids){
+    const unit=units[id];
+    assert.match(unit.source[1],/^https:\/\//);
+    assert(['example','problem','principle','code','transfer','check','language','name'].every(k=>unit[k]?.trim()));
+    assert(manifest.some(x=>x.href==='#way-'+id&&x.title.startsWith(unit.name)));
+    assert.equal(g.week===0,[4,6].includes(Math.floor(id/100)));
+  }
+}
+for(const id of deep){
+  require('./depth-'+id+'.js');
+  const l=window.RiverDepth[id];
+  assert(manifest.some(x=>x.href==='#proof-'+id&&x.title===l.question));
+  const code=fs.readFileSync(path.join(__dirname,'lab','depth-'+id+'.c'),'utf8');
+  assert(l.snippet.trim().split('\n').every(line=>code.includes(line.trim())));
+  for(const [,args] of l.presets){
+    const out=l.run(args);
+    assert(out.rows.length&&out.plot.includes('<svg')&&out.verdict&&out.summary);
+  }
+}
+console.log('软件方法 121 项、48 组推演题与 5 个系统模型核对通过');
 assert.equal(new Set(manifest.map(r=>r.id)).size,manifest.length);
 for(const [i,t] of theory.entries()){
   const row=manifest[lessons.length+i];

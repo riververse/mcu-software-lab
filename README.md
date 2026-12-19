@@ -1,17 +1,35 @@
 # MCU 软件技术探索实验室
 
-[软件原理](https://riververse.github.io/mcu-software-lab/) · [工程实验](https://riververse.github.io/mcu-software-lab/#lab) · [江河奔涌总首页](https://riververse.github.io/signal-learning-lab/start/)
+[软件方法](https://riververse.github.io/mcu-software-lab/) · [系统推演](https://riververse.github.io/mcu-software-lab/#proof-offset) · [工程实验](https://riververse.github.io/mcu-software-lab/#lab) · [江河奔涌总首页](https://riververse.github.io/signal-learning-lab/start/)
+
+## 每日软件方法
+
+首页与本站都可以直接阅读 48 组案例。按具体问题组合 121 个方法，每组两三个。查“桥接模式”可以同时试消息投递和驱动移植，比较排队受理和真正完成的差别。打开组内其他方法，可以读独立示例、边界、迁移条件与参考资料。组合题另附一组可复核的推导。代码区标出具体语言，含独立程序、局部片段和伪代码。数据库和前端在末八组，也可以随时搜索。
+
+每天按北京时间在浏览器确定一组，先参考疑问和重练，再参考十二周未勾选的第一课。当天刷新保持同组，连续两次追同一问题后穿插其他内容。回看列表保留最近 14 次往期推荐。每个方法可单独记录问题、验证和实践。从目录切换不会改动十二周学习进度。只有同一浏览器同源站群才能共享这些本地数据。
+
+## 系统推演
+
+| 从哪项约束开始 | 可以检查什么 |
+|---|---|
+| [四时间戳](https://riververse.github.io/mcu-software-lab/#proof-offset) | 两端延迟不对称时能否证明数据仍有效 |
+| [抢占调度](https://riververse.github.io/mcu-software-lab/#proof-rta) | 最坏响应时间与可用预算 |
+| [定点范围](https://riververse.github.io/mcu-software-lab/#proof-range) | 区间报警、可达边界与等价改写 |
+| [旧版本回收](https://riververse.github.io/mcu-software-lab/#proof-grace) | 读者退出前覆盖数据的风险 |
+| [并发取消](https://riververse.github.io/mcu-software-lab/#proof-cancel) | 迟到回调、代号回绕和可复现的事件交错 |
+
+每节有课内推演、终端运行参数、来源与独立 C11 代码。验证结果仅适用于页面所列模型和输入范围。
 
 ## 软件原理读本
 
-默认打开尚未读懂的第一讲，有待解决的问题或再练记录时优先回到对应内容。进度与疑问只在浏览器本地保存。在目录里可以随时换课。每一讲可逐步演示、下载 Python 3 标准库示例、核对输出、重做自测。
+在「实时与并发」阅读十二讲，另有四讲基础备查。原书签与反馈保留。每一讲可逐步演示、下载 Python 3 标准库示例、核对输出、重做自测。第一次打开从控制任务等待标定锁开始，比较两条调度时间线，再用同一组参数核对 C 代码的结果。
 
 | 从哪里开始 | 接下来能学什么 |
 |---|---|
-| [变量与数据结构](https://riververse.github.io/mcu-software-lab/#cs-address) | 地址与指针、调用栈、二叉最小堆、哈希冲突 |
-| [操作系统与并发](https://riververse.github.io/mcu-software-lab/#cs-scheduler) | 时间片、最小权限、读复制更新、优先级反转 |
-| [编译器与虚拟机](https://riververse.github.io/mcu-software-lab/#cs-parse) | 语法树、字节码、寄存器分配、推理运行时 |
-| [时间与形式化验证](https://riververse.github.io/mcu-software-lab/#cs-logical-time) | 事件因果、同步反应式编程、不变量、有界模型检查 |
+| [实时调度与数据一致性](https://riververse.github.io/mcu-software-lab/#cs-priority) | 优先级反转、读复制更新、同步反应式编程、轮转调度 |
+| [跨板时序与故障验证](https://riververse.github.io/mcu-software-lab/#cs-logical-time) | 事件因果、不变量、有界模型检查、最小权限 |
+| [算法移植与运行时](https://riververse.github.io/mcu-software-lab/#cs-coloring) | 活跃区间、算子注册、字节码、语法树 |
+| [基础备查](https://riververse.github.io/mcu-software-lab/#cs-heap) | 最小堆、哈希冲突、调用栈、指针 |
 
 原理课的图解和动图均为原创教学演示。模型中的内存位置、时长与调度顺序只说明规则。原始参考资料见各讲末尾。用 `node test.cjs --python` 可在本机执行读本内置的 16 个示例并逐一核对输出。需要名为 `python` 的 Python 3 命令。
 
@@ -82,6 +100,9 @@ Windows 已安装 Python 启动器时，将 `python3` 换成 `py -3`。两种预
 九个专题都可通过锚点直接打开。选题偏好保存在当前浏览器，推荐依次考虑未解决问题、重练、读者选择、相邻专题和初始优先级。实验演示不自动标为已看懂。
 
 ## 内容维护
+
+- `methods-data.js` 保存逐项内容，`method-path.js` 按稳定编号安排组合、周次与迁移理由，`method-answers.js` 对应组内推导。`methods.js` 只在本机选题。浏览器键 `river.software.days.v1` 至多保存 120 次分组信息，和每条反馈、每周勾选相互独立。
+- `depth-ui.js` 读取五份 `depth-*.js` 教学模型。修改模型时同步核对 `lab/depth-*.c` 的输出。本站可以独立部署，无需首页仓库文件。
 
 - `index.html`、`ink.css` 和 `bench.js` 控制导航、实验台、教学页和阅读目录。滑杆支持方向键，图纸区域支持横扫切题。减少动态效果时，逐步动画变为手动步进。
 - `reader.js` 和 `reader.css` 提供正文算例、对照实验、C 片段和自测。改动 C 文件时同时更新 `learn.code` 和行内说明，以免示例与下载不一致。
