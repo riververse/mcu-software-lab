@@ -195,47 +195,189 @@
     document.addEventListener('visibilitychange',changeDay);
     document.addEventListener('river-today-ready',changeDay);
   }
+  // 与方法编号的百位对应。图标随离线读本一起分发，无需加载图标字体。
+  const paths={
+    book:'M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20',
+    down:'M6 9L12 15L18 9',arrow:'M5 12H19M13 6L19 12L13 18',
+    find:'M17 10A7 7 0 1 0 3 10A7 7 0 1 0 17 10M15 15L21 21',
+    clear:'M6 6L18 18M6 18L18 6',tick:'M4 12L9 17L20 6',
+    0:'M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z',
+    1:'M9 3H15V8H9ZM3 16H9V21H3ZM15 16H21V21H15ZM12 8V12M6 16V12H18V16',
+    2:'M8 3L14 13H2ZM12 18A4 4 0 1 0 4 18A4 4 0 1 0 12 18M15 14H22V21H15Z',
+    3:'M9 6L3 12L9 18M15 6L21 12L15 18M10 12H14',
+    4:'M4 6A8 3 0 1 0 20 6A8 3 0 1 0 4 6V18A8 3 0 0 0 20 18V6M4 12A8 3 0 0 0 20 12',
+    5:'M3 7H20L16 3M21 17H4L8 21M6 12H18',
+    6:'M3 5H21V19H3ZM3 10H21M9 10V19',
+    7:'M12 2L20 5V11Q20 17 12 22Q4 17 4 11V5ZM8 11L11 14L16 9',
+    8:'M5 10H19V21H5ZM8 10V7A4 4 0 0 1 16 7V10M12 14V17',
+    9:'M8 3H16M10 3V10L4 19Q3 21 6 21H18Q21 21 20 19L14 10V3M8 15H16',
+    10:'M2 12H7L10 4L14 20L17 12H22',
+    11:'M6 3V16M18 8Q18 14 6 14M9 19A3 3 0 1 0 3 19A3 3 0 1 0 9 19M21 5A3 3 0 1 0 15 5A3 3 0 1 0 21 5',
+    12:'M9 5Q10 13 17 14Q10 15 9 22Q8 15 2 14Q8 13 9 5ZM18 2V9M14.5 5.5H21.5'
+  };
+  function icon(name){
+    const ns='http://www.w3.org/2000/svg';
+    const svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
+    svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+    path.setAttribute('d',paths[name]);svg.append(path);return svg;
+  }
+  // 切换文章会重建目录。仅在当前页面里延续检索条件，避免把工作中的搜索词存入记录。
+  const filter={category:0,query:''};
+  const fieldOrder=[0,1,2,3,5,7,9,10,11,12,8,4,6];
+  const categoryName=id=>fields[id]||'全部分类';
+
+  /** 分类是一个展开按钮和一组互斥的选项。焦点移动时不筛选，确认后再刷新结果。 */
+  function categoryPicker(refresh){
+    const wrap=node('div','wm-picker'),menu=node('div','wm-options');
+    const trigger=button('wm-filter','',event=>menu.hidden?open(event.detail===0):close(true));
+    trigger.setAttribute('aria-controls','wm-categories');
+    trigger.setAttribute('aria-expanded','false');
+    menu.hidden=true;menu.id='wm-categories';menu.setAttribute('role','group');
+    menu.setAttribute('aria-label','按类别筛选');
+    const choices=fieldOrder.map(id=>{
+      const option=button('wm-option','',()=>{
+        filter.category=id;close(true);refresh();
+      });
+      option.append(icon(id),node('span','',categoryName(id)),icon('tick'));
+      menu.append(option);return option;
+    });
+    const active=()=>choices[fieldOrder.indexOf(filter.category)];
+    function update(){
+      trigger.replaceChildren(icon(filter.category),node('span','',categoryName(filter.category)),icon('down'));
+      trigger.setAttribute('aria-label','筛选分类，当前为'+categoryName(filter.category));
+      trigger.classList.toggle('wm-filtered',!!filter.category);
+      choices.forEach(b=>b.setAttribute('aria-pressed',String(b===active())));
+    }
+    function outside(event){if(!wrap.contains(event.target))close(false)}
+    function dismiss(){close(false)}
+    function close(restore){
+      menu.hidden=true;
+      trigger.setAttribute('aria-expanded','false');
+      document.removeEventListener('pointerdown',outside);
+      document.removeEventListener('focusin',outside);
+      window.removeEventListener('hashchange',dismiss);
+      if(restore)trigger.focus({preventScroll:true});
+    }
+    function open(keyboard){
+      trigger.setAttribute('aria-expanded','true');
+      menu.hidden=false;
+      document.addEventListener('pointerdown',outside);
+      document.addEventListener('focusin',outside);
+      window.addEventListener('hashchange',dismiss);
+      if(keyboard)active().focus({preventScroll:true});
+      menu.scrollIntoView({block:'nearest'});
+      active().scrollIntoView({block:'nearest'});
+    }
+    wrap.onkeydown=event=>{
+      const i=choices.indexOf(event.target);
+      if(event.key==='Escape'&&!menu.hidden){
+        event.preventDefault();event.stopPropagation();close(true);return;
+      }
+      if(i===-1){
+        if(['ArrowDown','ArrowUp'].includes(event.key)){event.preventDefault();open(true)}
+        return;
+      }
+      // 第一项独占一行。手机横屏和小平板每行能放四项，上下键也应沿原列移动。
+      const columns=getComputedStyle(menu).gridTemplateColumns.split(' ').length;
+      const last=choices.length-1;
+      const target={ArrowUp:Math.max(0,i-columns),ArrowDown:i===0?1:i+columns>last?i:i+columns,
+        ArrowRight:Math.min(last,i+1),ArrowLeft:Math.max(0,i-1),Home:0,End:last}[event.key];
+      if(typeof target==='number'){event.preventDefault();choices[target].focus()}
+    };
+    wrap.append(trigger,menu);
+    return {wrap,update,close};
+  }
   function directory(g,daily){
     const panel=node('nav','wm-index');panel.setAttribute('aria-label','按问题查软件方法');
-    const toggle=button('wm-drawer','方法目录 · '+groups.length+' 组',()=>{
-      panel.classList.toggle('wm-shown');
-      toggle.setAttribute('aria-expanded',String(panel.classList.contains('wm-shown')));
-    });
+    const inner=node('div','wm-desk-index');inner.id='wm-catalog';
+    const caption=node('strong','wm-directory-title','方法目录');
+    const toggle=button('wm-drawer','方法目录',()=>show(!panel.classList.contains('wm-shown')));
+    toggle.setAttribute('aria-controls',inner.id);
     toggle.setAttribute('aria-expanded','false');
-    const inner=node('div','wm-desk-index');
-    const search=node('input','wm-search');search.type='search';search.placeholder='查方法或问题';search.setAttribute('aria-label','查方法或问题');
-    const select=node('select','wm-filter');select.setAttribute('aria-label','按类别筛选');
-    select.add(new Option('全部软件方法',''));
-    [1,2,3,5,7,9,10,11,12,8,4,6].forEach(i=>select.add(new Option(fields[i],i)));
-    const head=node('div','wm-index-top');
-    head.append(link('wm-now','今日选读','#home'),node('span','wm-size',groups.length+' 组　'+Object.keys(units).length+' 个方法'));
-    inner.append(head,search,select);
+    toggle.append(icon('down'));
+    function show(visible){
+      panel.classList.toggle('wm-shown',visible);
+      toggle.setAttribute('aria-expanded',String(visible));
+      if(visible)revealCurrent();
+      else picker.close(false);
+    }
+    const head=node('div','wm-index-top'),today=link('wm-now','今日选读','#home');
+    today.append(icon('arrow'));
+    head.append(icon('book'),caption,toggle,today);
+    const box=node('div','wm-find');
+    const search=node('input','wm-search');search.type='search';search.placeholder='查方法或问题';
+    search.setAttribute('aria-label',search.placeholder);search.autocomplete='off';search.value=filter.query;
+    const clear=button('wm-clear','',()=>reset(false));
+    clear.setAttribute('aria-label','清空搜索');clear.append(icon('clear'));
+    box.append(icon('find'),search,clear);
+    const tools=node('div','wm-tools'),picker=categoryPicker(paint);
+    const count=node('span','wm-size');count.setAttribute('role','status');
+    const remove=button('wm-remove','',()=>{filter.category=0;paint();$('.wm-filter',tools).focus()});
+    remove.setAttribute('aria-label','取消分类筛选');remove.append(icon('clear'));
+    tools.append(picker.wrap,remove,count);
+    inner.append(box,tools);
     const log=historyBox(id=>{location.hash='#way-'+id});if(log)inner.append(log);
     const list=node('div','wm-list');
+    function reset(all){
+      if(all)filter.category=0;
+      filter.query=search.value='';paint();search.focus();
+    }
+    function revealCurrent(){
+      const a=$('[aria-current]',list);
+      if(a&&list.clientHeight&&(a.offsetTop<list.scrollTop||a.offsetTop+a.offsetHeight>list.scrollTop+list.clientHeight))
+        list.scrollTop=a.offsetTop-list.clientHeight/3;
+    }
     function paint(){
-      const q=search.value.toLowerCase().trim(),category=Number(select.value);
+      filter.query=search.value;
+      const q=filter.query.toLowerCase().trim(),category=filter.category;
+      let matched=0;
+      picker.update();remove.hidden=!category;clear.hidden=!filter.query;
       list.replaceChildren();
       for(const row of groups){
         const matches=row.ids.filter(id=>(!category||Math.floor(id/100)===category)&&
           (!q||[row.title,row.software,practice[row.key],units[id].name,units[id].problem,units[id].language].join(' ').toLowerCase().includes(q)));
         if(!matches.length)continue;
+        matched+=matches.length;
         const a=link('wm-entry','','#way-'+matches[0]);
-        const topic=node('span','wm-topic',practice[row.key]?row.title:labels(row));
-        if(practice[row.key])topic.append(node('small','wm-subtopic',labels(row)));
+        const names=matches.map(id=>units[id].name).join(' · ');
+        const topic=node('span','wm-topic',practice[row.key]?row.title:names);
+        if(practice[row.key])topic.append(node('small','wm-subtopic',names));
         a.append(node('span','wm-n',num(row.index)),topic);
         a.title=row.title;
         if(row===g)a.setAttribute('aria-current','page');
         if(row===daily.group)a.dataset.pick='today';
         list.append(a);
       }
-      if(!list.children.length)list.append(node('p','wm-empty','没有匹配。清空关键词或切换到全部方法。'));
+      count.textContent=list.children.length+' 组 · '+matched+' 个方法';
+      if(!matched){
+        const empty=node('div','wm-empty');
+        empty.append(node('span','','没有符合条件的方法'),button('wm-reset','清空筛选',()=>reset(true)));
+        list.append(empty);
+      }
+      list.scrollTop=0;
     }
-    search.oninput=select.onchange=paint;
-    paint();inner.append(list);panel.append(toggle,inner);
-    requestAnimationFrame(()=>{
-      const a=$('[aria-current]',list);
-      if(a&&list.clientHeight&&a.offsetTop>list.clientHeight-50)list.scrollTop=a.offsetTop-list.clientHeight/3;
-    });
+    search.oninput=paint;
+    search.onkeydown=event=>{
+      if(event.isComposing||event.keyCode===229)return;
+      if(event.key==='Enter')$('.wm-entry',list)?.click();
+      if(event.key==='Escape'&&search.value){event.preventDefault();event.stopPropagation();reset(false)}
+    };
+    panel.onkeydown=event=>{
+      if(event.key==='Escape'&&panel.classList.contains('wm-shown')){
+        show(false);toggle.focus();
+      }
+    };
+    // 重选正在看的文章不会触发 hashchange，手机上也应合起目录。
+    panel.onclick=event=>{
+      const a=event.target.closest('a');
+      if(!a||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+      if(a===today){filter.query='';filter.category=0}
+      if(a.hash===location.hash&&panel.classList.contains('wm-shown')){
+        show(false);toggle.focus();
+      }
+    };
+    paint();inner.append(list);panel.append(head,inner);
+    requestAnimationFrame(revealCurrent);
     return panel;
   }
   function render(id){
