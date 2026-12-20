@@ -2,11 +2,13 @@
 
 [软件方法](https://riververse.github.io/mcu-software-lab/) · [系统推演](https://riververse.github.io/mcu-software-lab/#proof-offset) · [工程实验](https://riververse.github.io/mcu-software-lab/#lab) · [江河奔涌总首页](https://riververse.github.io/signal-learning-lab/start/)
 
-## 每日软件方法
+## 软件专栏与知识目录
 
-首页与本站都可以直接阅读 48 组案例。按具体问题组合 121 个方法，每组两三个。查“桥接模式”可以同时试消息投递和驱动移植，比较排队受理和真正完成的差别。打开组内其他方法，可以读独立示例、边界、迁移条件与参考资料。组合题另附一组可复核的推导。代码区标出具体语言，含独立程序、局部片段和伪代码。数据库和前端在末八组，也可以随时搜索。
+[从一次读取开始](https://riververse.github.io/mcu-software-lab/#read-async)，顺着传感器换板的例子读完提交与发布、接口契约、桥接和依赖注入。另两篇专栏讲队列容量估算与优先级继承。完整实验、自测、原始资料和反馈都在文末，可以先读完再决定是否动手。
 
-每天按北京时间在浏览器确定一组，先参考疑问和重练，再参考十二周未勾选的第一课。当天刷新保持同组，连续两次追同一问题后穿插其他内容。回看列表保留最近 14 次往期推荐。每个方法可单独记录问题、验证和实践。从目录切换不会改动十二周学习进度。只有同一浏览器同源站群才能共享这些本地数据。
+[知识目录](https://riververse.github.io/mcu-software-lab/#home)含 6 篇专栏和 117 篇知识短条。保留 121 个原方法、48 组案例、16 讲软件原理、5 个系统推演与 9 个工程专题。可按知识名、原问题、组号或英文缩写检索。想直接调试时，从搜索结果进实验，或使用原书签，如 [#way-111](https://riververse.github.io/mcu-software-lab/#way-111)。文章用 `#read-文章编号` 定位，指定小节时追加 `--小节编号`。
+
+日课由[江河奔涌首页](https://riververse.github.io/signal-learning-lab/start/#today)统一选择。软件站只显示软件方向的日课或最近浏览的软件文章。阅读中可主动选为今日阅读。跨天保留未读推荐，点“已读，今天到这里”才收尾。浏览、已读、课程勾选、独立验证分别记录。只有同一浏览器同源站群才能共享本机状态，双击本地文件可能无法共享。
 
 ## 系统推演
 
@@ -101,7 +103,9 @@ Windows 已安装 Python 启动器时，将 `python3` 换成 `py -3`。两种预
 
 ## 内容维护
 
-- `methods-data.js` 保存逐项内容，`method-path.js` 按稳定编号安排组合、周次与迁移理由，`method-answers.js` 对应组内推导。`methods.js` 只在本机选题。浏览器键 `river.software.days.v1` 至多保存 120 次分组信息，和每条反馈、每周勾选相互独立。
+- `methods-data.js` 保存逐项内容，`method-path.js` 按稳定编号安排组合、周次与迁移理由，`method-answers.js` 对应组内推导。`methods.js` 保留原案例和历史回看。旧键 `river.software.days.v1` 仅读取历史，不推断已读。
+- `read-ab.js`、`read-cd.js`、`read-ef.js` 保存专栏。`reading-index.js` 统一文章编号、知识标题、原问题、专题和实验地址。`reading-shelf.js` 管目录，`reading-view.js` 管正文、选择题和按需挂载实验。`reading-state.js` 使用本机 `river.reading.v1` 保存日课、回看与小节断点，存储异常时只在内存中运行。
+- 更新后运行 `node build-reading.cjs` 生成 `updates.json`，再运行 `node build-reading.cjs --check` 和 `node test.cjs`。总首页在构建时复制公共数据和阅读器，部署后各站独立运行。修改共享脚本时同时更新引用版本。
 - `depth-ui.js` 读取五份 `depth-*.js` 教学模型。修改模型时同步核对 `lab/depth-*.c` 的输出。本站可以独立部署，无需首页仓库文件。
 
 - `index.html`、`ink.css` 和 `bench.js` 控制导航、实验台、教学页和阅读目录。滑杆支持方向键，图纸区域支持横扫切题。减少动态效果时，逐步动画变为手动步进。

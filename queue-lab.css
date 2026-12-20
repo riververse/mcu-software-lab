@@ -29,6 +29,7 @@
 .rq-axis{text-align:right;font-size:12px;padding:4px 0 9px}
 .rq-note{padding:12px 15px;background:#092737;border-radius:6px;color:#cee7ee;font-size:14px}
 .rq-note strong{display:block;color:#fff;font-size:15px;margin-bottom:3px}
+.rq-note .rq-tip{border-top:1px solid #366074;padding-top:6px;margin-top:7px;color:#e2f8f2}
 .rq-total{font-size:14px;font-variant-numeric:tabular-nums;color:var(--rq-c);margin-top:10px}
 .rq-caption{margin-top:12px;color:#29494e;font-size:15px;line-height:1.8}
 @container rq (max-width:670px){

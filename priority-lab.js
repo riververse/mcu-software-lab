@@ -52,7 +52,7 @@ int main(void) {
       <div class="rpl-label"><strong>${name}</strong><span></span></div>
       <div class="rpl-lane" role="img">${Object.keys(jobs).map(id=>'<b class="rpl-'+id+'">'+id+'</b>').join('')}</div></div>`;
     root.innerHTML=`
-      <p class="rpl-lead">控制任务要读标定参数，锁还在标定任务手里。日志任务此时也就绪了。控制拿到锁后还要算 30 μs，能在第 60 μs 前算完吗？恰好到期也算通过。</p>
+      <p class="rpl-lead">控制任务要读标定参数，锁还在标定任务手里。日志任务此时也就绪了。控制拿到锁后还要算 30&nbsp;μs，能在第 60&nbsp;μs 前算完吗？恰好到期也算通过。</p>
       <div class="rpl-scope">
         <div class="rpl-key"><span><b class="rpl-H">H</b>高 · 控制</span><span><b class="rpl-M">M</b>中 · 日志</span><span><b class="rpl-L">L</b>低 · 标定</span></div>
         <div class="rpl-axis" aria-hidden="true"><span>0</span><span>截止 60 μs</span><span>150 μs</span></div>
@@ -68,12 +68,14 @@ int main(void) {
         <summary>查看调度假设与 C 代码</summary>
         <p>单核、固定优先级、可抢占。三项工作各释放一次，标定持一把互斥锁，日志不用锁。发生继承时，标定临时升至控制的优先级，解锁后恢复。模型忽略中断、上下文切换和锁操作开销。每拍 10 μs。真机需核对锁是否支持继承，并记录请求锁、取得锁、控制完成三个时刻。</p>
         <p>下面的程序按当前滑块逐拍推演，到控制完成时停止。图里的日志仍会继续。保存为 priority.c，用 <code>gcc -std=c11 priority.c -o priority</code> 编译。</p>
+        <div class="rpl-source"><button type="button">复制当前代码</button><a download="priority.c">下载 priority.c ↓</a></div>
         <pre tabindex="0" aria-label="当前参数的 C 程序"><code></code></pre><p>预期输出，先普通锁，再启用继承</p><pre tabindex="0"></pre>
         <a href="https://docs.kernel.org/locking/rt-mutex-design.html" target="_blank" rel="noopener">参考 Linux 内核文档中的优先级继承原理 ↗</a>
       </details>`;
     host.replaceChildren(root);
     const all=sel=>Array.from(root.querySelectorAll(sel));
-    const inputs=all('input'),presets=all('button');
+    const inputs=all('input'),presets=all('.rpl-presets button');
+    const copy=root.querySelector('.rpl-source button'),code=root.querySelector('pre code');
     function draw(){
       const [log,lock]=inputs.map(e=>e.valueAsNumber);
       const runs=[schedule(log,lock,false),schedule(log,lock,true)];
@@ -94,15 +96,30 @@ int main(void) {
       });
       const left=deadline-runs[1].finish;
       const reason=log?'日志移到控制之后，控制少等 '+log+' μs。':'日志没工作可抢占，两次都要等标定解锁。';
-      const limit=left<0?'仍超出 '+(-left)+' μs。把日志调到 0 再试。必须缩短持锁段或控制计算才能达标。':
+      const limit=left<0?'仍超出 '+(-left)+' μs。'+(log?'把日志调到 0 再试。':'日志已经为零。')+'必须缩短持锁段或控制计算才能达标。':
         left===0?'时间刚好用完。若再计入 1 μs 的切换开销，结论就会改变。':
         '还剩 '+left+' μs。保持日志耗时不变，试着找出持锁时间的上限。';
       root.querySelector('.rpl-note').textContent=reason+'继承后用时 '+lock+' + '+control+' = '+runs[1].finish+' μs。'+limit;
-      root.querySelector('pre code').textContent=source.replaceAll('LOG_US',log).replaceAll('LOCK_US',lock);
+      code.textContent=source.replaceAll('LOG_US',log).replaceAll('LOCK_US',lock);
+      root.querySelector('.rpl-source a').href='data:text/plain;charset=utf-8,'+encodeURIComponent(code.textContent);
+      copy.textContent='复制当前代码';
       all('pre')[1].textContent=runs.map(r=>'wait='+r.wait+' us, finish='+r.finish+' us, '+(r.finish>deadline?'LATE':'OK')).join('\n');
     }
     inputs.forEach(e=>e.oninput=draw);
     presets.forEach((b,i)=>b.onclick=()=>{inputs.forEach((e,j)=>e.value=cases[i][j]);draw()});
+    // 文件预览可能无法直接访问剪贴板。仅选中本次程序，保留读者当前设置。
+    copy.onclick=async()=>{
+      const current=code.textContent;
+      try{
+        await navigator.clipboard.writeText(current);
+        if(current===code.textContent)copy.textContent='已复制';
+      }catch{
+        if(current!==code.textContent)return;
+        const range=document.createRange(),selection=window.getSelection();
+        range.selectNodeContents(code);selection.removeAllRanges();selection.addRange(range);
+        copy.textContent='已选中，请复制';
+      }
+    };
     draw();
   }
   window.RiverPriorityLab={mount};

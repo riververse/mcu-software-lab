@@ -29,6 +29,9 @@
 .rpl details{font-size:15px}
 .rpl summary,.rpl details a{cursor:pointer;color:#056357;font-weight:650;padding:7px 0}
 .rpl details p{margin:6px 0 10px}
+.rpl .rpl-source{display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-size:14px}
+.rpl .rpl-source button{cursor:pointer;min-height:42px;padding:6px 10px;border-radius:5px;background:#174d47;color:#fff;border:none;font:inherit}
+.rpl :is(button,summary,a,input,pre):focus-visible{outline:3px solid #ff9650;outline-offset:3px}
 .rpl pre{overflow:auto;white-space:pre;background:#102d39;color:#e7f6f0;font:14px/1.75 var(--mono);padding:13px 16px;border-radius:6px;margin:9px 0}
 @media(prefers-reduced-motion:no-preference){
  .rpl .rpl-lane b{transition:width .2s var(--ease),left .2s var(--ease)}

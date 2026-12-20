@@ -407,6 +407,10 @@
         // 离线读本直接带有配套源码，file: 页面无需启动本地服务器。
         const copy=window.RiverOfflineC?.[c.id];
         if(copy){$('pre',d).textContent=copy;loaded=true;return}
+        if(location.protocol==='file:'){
+          $('pre',d).textContent='双击打开时可用上方链接下载 '+c.id+'.c。通过本地 HTTP 预览也可以直接展开。';
+          return;
+        }
         const res=await fetch('lab/'+c.id+'.c');
         if(!res.ok)throw Error();
         $('pre',d).textContent=await res.text();loaded=true;
@@ -418,13 +422,18 @@
     const id=location.hash.slice(1);
     const c=chapter(id);
     observer?.disconnect();stop();
-    // 按稳定路由区分每日方法、系统推演和旧原理备查。先释放上一节的动画和监听。
-    const methods=['','home','read'].includes(id)||/^way-\d+$/.test(id);
-    const theory=window.RiverComputing?.render(methods?'stop':id);
+    // 新文章与原实验使用不同的地址，先释放前一个页面的监听，再交给对应阅读器。
+    // 小节定位和续读由阅读器独立处理，统一滚到页首会抹掉刚刚恢复的位置。
+    const methods=/^way-\d+$/.test(id);
+    const shelf=['','home','read'].includes(id)||id.startsWith('read-');
+    if(!shelf)window.RiverShelf.leave();
+    const theory=window.RiverComputing?.render(methods||shelf?'stop':id);
     const proof=window.RiverDepthView?.render(id.startsWith('proof-')?id.slice(6):'');
-    if(theory||proof||(methods&&window.RiverMethods.render(id.slice(4)))){
+    if(shelf||theory||proof||(methods&&window.RiverMethods.render(id.slice(4)))){
       shown=proof?'proof-offset':theory?'theory':'home';
       all('.mast nav a').forEach(n=>n.setAttribute('aria-current',n.hash==='#'+shown?'page':'false'));
+      if(shelf){window.RiverShelf.render(id);return}
+      window.RiverShelf.experiment(id);
       window.scrollTo(0,0);$('#read').focus({preventScroll:true});
       return;
     }
@@ -448,7 +457,9 @@
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
   document.addEventListener('river-study-change',()=>{choose();decorate()});
   document.addEventListener('click',e=>{
-    const a=e.target.closest('a');if(!a||!a.hash||a.href!==location.href||e.ctrlKey||e.metaKey)return;
+    const a=e.target.closest('a');if(!a||!a.hash||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+    if(a.matches('.skip')){e.preventDefault();move($('#read'));return}
+    if(a.href!==location.href)return;
     if(['#map','#method','#home'].includes(a.hash)){
       e.preventDefault();move(a.hash==='#map'?$('#overview'):a.hash==='#method'?$('#notes'):$('#read'));
     }

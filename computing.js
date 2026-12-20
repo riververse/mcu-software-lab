@@ -143,6 +143,15 @@
       (next&&next.reference===l.reference?'<a href="'+path(next)+'">下一讲　'+escape(next.title)+' →</a>':'<a href="'+path(core[0])+'">回到第一讲 ↑</a>')+'</nav>'+
       '<a class="cs-extend" href="#'+l.target+'">应用到工程实验　·　'+l.action+' ↗</a></div></article></div>';
     if($('#priority-lab'))window.RiverPriorityLab.mount($('#priority-lab'));
+    if(window.RiverReading) $('.cs-run a').href=window.RiverReading.homeHref('#python-environment');
+    // 继承只能去掉中优先级的干扰。先把问题引向最坏响应时间，旧讲次翻页留在下方。
+    if(l.id==='priority'){
+      const handoff=$('.cs-extend'),turn=$('.cs-turn');
+      handoff.textContent='继续推演 · '+l.action+' →';
+      handoff.classList.add('rs-priority-next');
+      turn.before(handoff);
+      turn.classList.add('rs-priority-index');
+    }
     const tree=$('.cs-tree'),here=$('.cs-tree [aria-current="page"]');
     if(tree.clientHeight&&here.offsetTop+here.offsetHeight>tree.clientHeight)tree.scrollTop=here.offsetTop-tree.clientHeight/3;
     $('.cs-picker select').onchange=e=>{location.hash=e.target.value};

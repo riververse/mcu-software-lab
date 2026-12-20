@@ -1,5 +1,5 @@
-/* 首页和软件站共用一套案例、历史与反馈。推荐记录只含日期、组号和关联周，
- * 不写入周任务或能力档案。正文全用 textContent，示例中的 HTML 始终作为源码显示。 */
+/* 仅保留组合案例、实验、往期回看及原方法反馈。选读与续读由两站共享的
+ * reading-state.js 管理。打开案例、查看摘要都不会追加旧推荐历史。 */
 (()=>{
   'use strict';
   const P=window.RiverMethodPath,S=window.RiverStudy;
@@ -25,34 +25,15 @@
   const records=()=>read(key).filter(r=>r&&/^\d{4}-\d\d-\d\d$/.test(r.day)&&lookup(r.id)?.key===r.id);
   const labels=g=>g.ids.map(id=>units[id].name).join(' · ');
   const reference=g=>practice[g.key]?'第 '+g.week+' 周 · '+weekNames[g.week]:fields[Math.floor(g.key/100)];
-  function currentWeek(){
-    const checked=new Set(window.RiverPath?.done()||read('river.course.days.v2'));
-    for(let i=1;i<=12;i++)for(let j=1;j<=6;j++)if(!checked.has(i+'-'+j))return i;
-    return 12;
-  }
-  /** 固定当天选题，避免读到一半被下一题替换。先答疑和复习，再看本周、
-   * 已过周次的遗漏与后续可迁移方法。前端和数据库最后轮到，也可手动查阅。 */
+  /** 旧版曾每天自动推送一组。只读已有历史，不推断其中方法是否已读。 */
   function pick(){
-    const log=records(),today=day(),week=currentWeek(),past=log.find(x=>x.day===today);
-    if(past)return {...past,group:lookup(past.id)};
-    const states=new Map((S?.load()||[]).map(x=>[x.url,x.state]));
-    const done=id=>['done','resolved'].includes(states.get(url(id)));
-    const pending=kind=>groups.flatMap(g=>g.ids).find(n=>states.get(url(n))===kind);
-    const previous=log.filter(x=>x.day<today);
-    const used=g=>previous.find(x=>x.id===g.key)?.day||'';
-    const open=groups.filter(g=>!g.ids.every(done));
-    const pool=open.length?open:groups;
-    const priority=g=>g.week===week?0:g.week>0&&g.week<week?1:g.week?2:3;
-    const revisit=pending('ask')||pending('review');
-    // 同一条疑问隔天可再追，连续两天后留在目录，穿插一组新方法。
-    const repeat=revisit&&!(previous.length>=2&&previous.slice(0,2).every(x=>x.id===lookup(revisit).key));
-    const group=repeat?lookup(revisit):pool.slice().sort((a,b)=>Number(!!used(a))-Number(!!used(b))||
-      (used(a)&&used(b)?used(a).localeCompare(used(b)):priority(a)-priority(b))||a.index-b.index)[0];
-    const first=repeat?revisit:group.ids.find(n=>!done(n))||group.key;
-    const row={day:today,id:group.key,first,week,revisit:!!repeat};
-    try{localStorage.setItem(key,JSON.stringify([row,...previous].slice(0,120)))}catch{}
-    return {...row,group};
+    const r=records().find(x=>x.day===day());
+    return r?{...r,group:lookup(r.id)}:null;
   }
+  // 组合案例与独立文章互相可达。旧链接含方法编号，不能一律回到组内第一项。
+  const info=g=>window.RiverReadingIndex?.caseFor(g.key)||g;
+  const article=id=>window.RiverReadingIndex?.resolve('#way-'+id);
+  const heading=(g,id)=>(Number(id)===g.key?'':units[id].name+' · ')+info(g).title;
   function snippet(item){
     const area=node('div','wm-code'),top=node('div','wm-cap'),pre=node('pre');
     pre.tabIndex=0;
@@ -77,7 +58,7 @@
     return pane;
   }
   /** 切换组内概念时只改变可见性，保留刚试过的输入、代码和未保存疑问。 */
-  function lesson(g,first,compact){
+  function lesson(g,first){
     const main=node('div','wm-body');
     if(g.key===111&&first===111){
       const lab=node('div','wm-bridge');
@@ -100,9 +81,11 @@
         pane.hidden=g.ids[j]!==id;
         tabs.children[j].setAttribute('aria-pressed',String(!pane.hidden));
       });
-      if(!compact&&(id!==first||location.hash.startsWith('#way-'))){
+      if(id!==first||location.hash.startsWith('#way-')){
+        const title=$('.wm-question',main.closest('.wm-main')||main);
+        if(title)title.textContent=heading(g,id);
         history.replaceState(history.state,'','#way-'+id);
-        document.title=units[id].name+' · 软件方法 · RIVER';
+        document.title=heading(g,id)+' · 综合案例 · RIVER';
       }
     }
     g.ids.forEach((id,j)=>{
@@ -113,7 +96,12 @@
     if(g.key===111&&first!==111){
       const more=node('details','wm-answer'),lab=node('div','wm-bridge');
       more.append(node('summary','','展开本组桥接实验 · 消息渠道与驱动平台'),lab);
-      more.ontoggle=()=>{if(more.open&&!lab.children.length)window.RiverBridgeLab?.mount(lab,true)};
+      more.ontoggle=()=>{
+        if(more.open&&!lab.children.length){
+          const method=$('.wm-tab[aria-pressed="true"]',main)?.dataset.id;
+          window.RiverBridgeLab?.mount(lab,true,method==='103'?'inject':method==='105'?'contract':'bridge');
+        }
+      };
       main.prepend(more);
     }
     part.append(tabs,...body);main.append(part);
@@ -127,11 +115,16 @@
     }
     main.append(action);return main;
   }
-  function title(g,daily,compact){
+  function title(g,first){
     const top=node('div','wm-head');
-    const cue=g.key!==daily.id?'按组阅读':daily.revisit?'疑问与复练':g.week===daily.week?'本周配套':'每日选读';
-    top.append(node('div','wm-label',cue+'　/　第 '+num(g.index)+' 组　·　'+reference(g)),
-      node(compact?'h4':'h1','wm-question',g.title),node('p','wm-names',labels(g)));
+    top.append(node('div','wm-label','综合案例　/　第 '+num(g.index)+' 组　·　'+reference(g)),
+      node('h1','wm-question',heading(g,first)),node('p','wm-names',g.title));
+    const links=node('div','wm-reading-links');
+    for(const id of g.key===111?['async',...g.ids]:g.ids){
+      const item=id==='async'?window.RiverReadingIndex?.get(id):article(id);
+      if(item)links.append(link('wm-reading-link',id==='async'?'读异步时序':('读'+units[id].name),'#read-'+item.id));
+    }
+    if(links.childElementCount)top.append(links);
     return top;
   }
   function historyBox(visit){
@@ -144,56 +137,6 @@
       b.append(node('small','',r.day.slice(5)),node('span','',labels(g)));details.append(b);
     }
     return details;
-  }
-  /** 首页只展开一组，切换与回看均不需要离开每日规划。 */
-  function home(host){
-    const daily=pick();let group=daily.group;
-    host.classList.add('wm','wm-home');host.dataset.day=daily.day;
-    function render(g,opened=false){
-      group=g;
-      const wrap=node('div','wm-overview'),lead=node('div','wm-brief');
-      lead.append(node('h3','wm-kicker','每日软件方法'),title(g,daily,true));
-      const actions=node('div','wm-controls'),view=node('div','wm-full');view.hidden=true;
-      const open=button('wm-open','在这里读 ↓',()=>{
-        if(view.hidden&&!view.children.length)view.append(lesson(g,g===daily.group?daily.first:g.key,true));
-        view.hidden=!view.hidden;open.textContent=view.hidden?'在这里读 ↓':'收起课程 ↑';
-        open.setAttribute('aria-expanded',String(!view.hidden));
-      });
-      open.setAttribute('aria-expanded','false');
-      const visit=id=>{
-        const dirty=[...host.querySelectorAll('.rv-edit:not([hidden]) textarea')].find(n=>n.value.trim()&&!n.closest('label[hidden]'));
-        if(dirty){
-          if(view.hidden)open.click();
-          const id=dirty.closest('.wm-unit').dataset.method;
-          $('.wm-tab[data-id="'+id+'"]',host).click();
-          dirty.focus();
-          const msg=$('.rv-msg',dirty.closest('.rv-study'));
-          if(msg)msg.textContent='先保存或收起正在编辑的记录，再切换到另一组。';
-          return;
-        }
-        render(lookup(id),!view.hidden);
-        host.scrollIntoView({block:'start'});$('.wm-open',host).focus({preventScroll:true});
-      };
-      actions.append(open);
-      if(g!==daily.group)actions.append(button('wm-more','回到今日',()=>visit(daily.id)));
-      actions.append(button('wm-more','换一组 ↻',()=>visit(groups[(g.index+1)%groups.length].key)));
-      actions.append(link('wm-more','全部方法 ↗',url(g.key)));
-      wrap.append(lead,actions);
-      const log=historyBox(visit);
-      host.replaceChildren(wrap);
-      if(log)host.append(log);
-      host.append(view);if(opened)open.click();
-    }
-    render(group);
-    const changeDay=()=>{
-      if(!document.hidden&&host.dataset.day!==day()&&$('.wm-full',host)?.hidden){
-        document.removeEventListener('visibilitychange',changeDay);
-        document.removeEventListener('river-today-ready',changeDay);
-        home(host);
-      }
-    };
-    document.addEventListener('visibilitychange',changeDay);
-    document.addEventListener('river-today-ready',changeDay);
   }
   // 与方法编号的百位对应。图标随离线读本一起分发，无需加载图标字体。
   const paths={
@@ -287,7 +230,7 @@
     wrap.append(trigger,menu);
     return {wrap,update,close};
   }
-  function directory(g,daily){
+  function directory(g){
     const panel=node('nav','wm-index');panel.setAttribute('aria-label','按问题查软件方法');
     const inner=node('div','wm-desk-index');inner.id='wm-catalog';
     const caption=node('strong','wm-directory-title','方法目录');
@@ -301,7 +244,7 @@
       if(visible)revealCurrent();
       else picker.close(false);
     }
-    const head=node('div','wm-index-top'),today=link('wm-now','今日选读','#home');
+    const head=node('div','wm-index-top'),today=link('wm-now','知识目录','#home');
     today.append(icon('arrow'));
     head.append(icon('book'),caption,toggle,today);
     const box=node('div','wm-find');
@@ -335,17 +278,16 @@
       list.replaceChildren();
       for(const row of groups){
         const matches=row.ids.filter(id=>(!category||Math.floor(id/100)===category)&&
-          (!q||[row.title,row.software,practice[row.key],units[id].name,units[id].problem,units[id].language].join(' ').toLowerCase().includes(q)));
+          (!q||[info(row).title,num(row.index),id,row.title,row.software,practice[row.key],units[id].name,units[id].problem,units[id].language,article(id)?.title].join(' ').toLowerCase().includes(q)));
         if(!matches.length)continue;
         matched+=matches.length;
         const a=link('wm-entry','','#way-'+matches[0]);
         const names=matches.map(id=>units[id].name).join(' · ');
-        const topic=node('span','wm-topic',practice[row.key]?row.title:names);
-        if(practice[row.key])topic.append(node('small','wm-subtopic',names));
+        const topic=node('span','wm-topic',info(row).title);
+        if(info(row).title!==names)topic.append(node('small','wm-subtopic',names));
         a.append(node('span','wm-n',num(row.index)),topic);
         a.title=row.title;
         if(row===g)a.setAttribute('aria-current','page');
-        if(row===daily.group)a.dataset.pick='today';
         list.append(a);
       }
       count.textContent=list.children.length+' 组 · '+matched+' 个方法';
@@ -381,26 +323,27 @@
     return panel;
   }
   function render(id){
-    const desk=$('#desk'),daily=pick(),g=lookup(id)||daily.group;
-    const first=lookup(id)?Number(id):daily.first;
-    document.title=units[first]?.name+' · 软件方法 · RIVER';
+    const desk=$('#desk'),g=lookup(id);
+    if(!g)return false;
+    const first=Number(id);
+    document.title=heading(g,first)+' · 综合案例 · RIVER';
     $('#stage').replaceChildren();
     const shell=node('div','wm wm-page'),main=node('div','wm-main');
-    main.append(title(g,daily,false),lesson(g,first,false));
+    main.append(title(g,first),lesson(g,first));
     const footer=node('div','wm-foot');
     const prev=groups[g.index-1],next=groups[g.index+1];
     footer.append(prev?link('wm-more','← 上一组','#way-'+prev.key):link('wm-more','系统推演 ↗','#proof-offset'),
-      next?link('wm-more','下一组 · '+units[next.key].name+' →','#way-'+next.key):link('wm-more','回到今日 ↑','#home'));
+      next?link('wm-more','下一组 · '+units[next.key].name+' →','#way-'+next.key):link('wm-more','回到知识目录 ↑','#home'));
     main.append(footer);
-    shell.append(directory(g,daily),main);desk.replaceChildren(shell);
+    shell.append(directory(g),main);desk.replaceChildren(shell);
     document.dispatchEvent(new Event('learning-topic-change'));
     return true;
   }
   function summary(){
-    const {group}=pick();
-    return '每日软件方法推荐第 '+num(group.index)+' 组（'+labels(group)+'）。'+group.title+
-      ' 这里只是推荐，掌握程度以反馈为准。结合当前主线，一起解释这组方法怎样取舍。';
+    const api=window.RiverReading;
+    const current=api?.current();
+    const item=window.RiverReadingIndex?.get(current);
+    return item?'当前软件选题为《'+item.title+'》。阅读进度不代表掌握程度。':'';
   }
   window.RiverMethods={render,pick,summary};
-  const here=$('#daily-method');if(here)home(here);
 })();

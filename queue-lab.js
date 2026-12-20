@@ -26,20 +26,21 @@
     host.replaceChildren(root);
     root.innerHTML=`
       <div class="rq-board">
-        <div class="rq-heading"><strong>报告解析队列</strong><span>模拟 · 每秒一轮</span></div>
+        <div class="rq-heading"><strong>报告解析队列</strong><span>模拟 · 每秒一轮</span><button type="button" class="rq-reset">复位 ↺</button></div>
         <div class="rq-groups"></div>
         <div class="rq-legend"><span>轮末留存</span><span>本轮完成</span><span>上游暂存</span><span>拒绝</span></div>
         <div class="rq-chart" role="group" aria-label="点击柱子检查一轮，数值为消费前需求">
           <div class="rq-limit"><span></span></div>
         </div>
         <div class="rq-axis">轮次　·　点柱子看明细</div>
-        <div class="rq-note" role="status" aria-atomic="true"><strong></strong><div></div><div></div></div>
+        <div class="rq-note" role="status" aria-atomic="true"><strong></strong><div></div><div></div><div class="rq-tip"></div></div>
         <div class="rq-total"></div>
       </div>
-      <div class="rq-caption">前三轮每轮新增 60 份，后四轮各 10 份。整批先到，再处理。启用背压时，只按空位发送，上游优先补发旧报告，最多暂存 20 份，超过仍拒绝。</div>`;
+      <div class="rq-caption">前三轮每轮新增 60 份，后四轮各 10 份。整批先到，再处理。启用背压时，只按空位发送，上游优先补发旧报告，最多暂存 20 份，超过仍拒绝。这里的报告可以等。固定节拍的直接内存访问（DMA）采样若无法暂停，不能靠这 20 份暂存改变采样速度。</div>`;
     const find=s=>root.querySelector(s);
     const config=[100,30,0];
     let active=2;
+    find('.rq-reset').onclick=()=>{config.splice(0,3,100,30,0);active=2;paint()};
     const groups=[['接收容量',[100,120]],['每轮处理',[20,30,40]],['队满时',[0,20],['直接拒绝','启用背压']]];
     const choices=groups.map(([title,options,labels],k)=>{
       const line=document.createElement('div');
@@ -80,6 +81,14 @@
       n.firstElementChild.textContent=`第 ${active+1} 轮 · 需求 ${r.demand}，轮末空 ${capacity-r.occupied} 槽`;
       n.children[1].textContent=`队中 ${r.before} ＋ 待发 ${r.held} ＋ 新增 ${r.incoming}，接收端峰值 ${r.occupied+r.finished}。`;
       n.children[2].textContent=`完成 ${r.finished}，队中剩 ${r.occupied}。上游暂存 ${r.deferred}，本轮拒绝 ${r.rejected}。`;
+      // 这里只解释这一轮的快照。调参时从第一轮重新计算，旧轮次的拒绝会反过来改变本轮需求。
+      const gap=r.demand-capacity;
+      const tip=gap>0
+        ? `消费前缺 ${gap} 槽。此后才释放的 ${r.finished} 槽赶不上本轮到达。`+
+          (r.deferred?'点下一轮，追踪暂存报告何时补发。':capacity===100?'只把容量改到 120，看能否全收。':'只提高每轮处理量，看上一轮的积压能否减少。')
+        : (gap===0?'消费前刚好装满，再来一份就得等待或拒绝。':`消费前还空 ${-gap} 槽。`)+
+          (active<2?'点第 3 轮，看连续三批到达后的峰值。':active===2?'保持容量不变，把每轮处理量降到 20，比较本轮需求。':'对照第 3 轮，检查突发结束后积压怎样消退。');
+      find('.rq-tip').textContent=tip;
       const sum=k=>rows.reduce((s,r)=>s+r[k],0),last=rows.at(-1);
       find('.rq-total').textContent=`共 220 份　完成 ${sum('finished')}　未完成 ${last.occupied+last.deferred}　拒绝 ${sum('rejected')}`;
     }

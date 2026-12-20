@@ -23,7 +23,9 @@ for(const [n,unit] of reading.entries()){
 require('./methods-data.js');require('./method-path.js');require('./method-answers.js');
 const {units,groups}=window.RiverMethodPath;
 const deep=['offset','rta','range','grace','cancel'];
-assert.equal(manifest.length,lessons.length+theory.length+Object.keys(units).length+deep.length);
+// 独立阅读条目追加在旧索引之后。保留旧路由总数和逐项核验，另核对所有新增条目。
+assert.equal(manifest.length,lessons.length+theory.length+Object.keys(units).length+deep.length+123);
+require('./test-reading.cjs');
 assert.equal(groups.length,48);assert.equal(Object.keys(units).length,121);
 assert.deepEqual(groups.flatMap(g=>g.ids).sort((a,b)=>a-b),Object.keys(units).map(Number));
 for(const g of groups){
@@ -40,7 +42,8 @@ for(const g of groups){
 for(const id of deep){
   require('./depth-'+id+'.js');
   const l=window.RiverDepth[id];
-  assert(manifest.some(x=>x.href==='#proof-'+id&&x.title===l.question));
+  // 知识名作主标题，原问题仍必须能被关键词检索。
+  assert(manifest.some(x=>x.href==='#proof-'+id&&x.title===l.title&&x.keywords.includes(l.question)));
   const code=fs.readFileSync(path.join(__dirname,'lab','depth-'+id+'.c'),'utf8');
   assert(l.snippet.trim().split('\n').every(line=>code.includes(line.trim())));
   for(const [,args] of l.presets){
