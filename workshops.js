@@ -13,6 +13,9 @@
   const pct=n=>Math.max(0,Math.min(100,n))+'%';
   const number=x=>Number.isFinite(x)?String(+x.toPrecision(7)):String(x);
   const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // 题目档位与绘图函数来自随站发布的固定教学数据，结果只读。
+  // 从首页示例进入同一篇时复用计算，当前选项和动画仍由各自页面独立维护。
+  const computed = new WeakMap();
 
   /** 固定标尺来比较不同工况。负值保留方向，阈值和零点不随选项跳动。 */
   function scale(rows){
@@ -71,7 +74,11 @@
   /** 手机用直接点选的刻度，保留原生键盘操作；换条件只替换结果，不移动焦点。 */
   function mount(host,id,compact=false){
     const w=get(id);if(!host||!w)return;
-    const rows=w.steps.map(x=>w.draw(x)),range=scale(rows);
+    if(!computed.has(w)){
+      const rows=w.steps.map(x=>w.draw(x));
+      computed.set(w,{rows,range:scale(rows)});
+    }
+    const {rows,range}=computed.get(w);
     const shell=node('div','rw-lab'+(compact?' rw-mini':'')),panel=node('div','rw-panel');
     const screen=node('div','rw-screen'),controls=node('div','rw-controls');
     const axis=node('div','rw-axis'),group=node('div','rw-switch');
@@ -84,7 +91,8 @@
     const reset=node('button','rw-reset','复位');
     if(!compact)axis.append(reset);
     controls.append(axis,group);
-    if(!compact)shell.append(math,why);
+    // 换参数后，读数下方先解释变化，再给出逐步计算依据。
+    if(!compact)shell.append(why,math);
     host.replaceChildren(shell);
     let current=-1;
     function choose(i){

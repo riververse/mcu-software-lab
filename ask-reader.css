@@ -1,54 +1,93 @@
-/* 提问框独立于书页与全站搜索。手机竖屏允许键盘弹起后继续滚动。 */
+/* 课内问答只在需要时挂载。正文滚动和操作区分开，键盘弹出时保留操作。 */
 html:has(#river-ask[open]){overflow:hidden}
-#river-ask {
-  --ra-ink:#15363b;--ra-sea:#105c53;--ra-line:#c6d4ce;
-  position:fixed;inset:0;box-sizing:border-box;width:min(540px,94vw);max-width:94vw;
-  height:fit-content;max-height:92vh;max-height:92dvh;margin:auto;overflow:auto;overscroll-behavior:contain;
-  padding:0 clamp(15px,4vw,28px) 20px;background:#fcfaf4;color:var(--ra-ink);border:0;border-radius:18px;
-  box-shadow:0 24px 110px #092a3938;font:400 15px/1.65 system-ui,"Microsoft YaHei",sans-serif;
-  text-align:left;letter-spacing:normal;overflow-wrap:anywhere;
+#river-ask{
+  --ra-ink:#17343e;--ra-muted:#506761;--ra-sea:#0d6157;--ra-line:#d9e0d8;
+  --ra-paper:#fcfbf6;--ra-pad:clamp(16px,4.6vw,25px);
+  position:fixed;inset:0;padding:0;margin:auto 18px auto auto;
+  width:min(435px,calc(100vw - 36px));max-width:100vw;height:fit-content;
+  max-height:calc(100vh - 42px);max-height:calc(100dvh - 42px);
+  box-sizing:border-box;border:0;border-radius:19px;overflow:hidden;
+  color:var(--ra-ink);background:var(--ra-paper);text-align:left;
+  font:400 15px/1.65 system-ui,"Microsoft YaHei",sans-serif;letter-spacing:normal;
+  box-shadow:0 20px 90px #092a3933;overflow-wrap:anywhere;
 }
-#river-ask[open]{display:block}
-#river-ask:not([open]),#river-ask [hidden]{display:none}
-#river-ask::backdrop{background:#0824368a;backdrop-filter:blur(4px)}
+#river-ask[open]{display:flex;flex-direction:column}
+#river-ask:not([open]),#river-ask [hidden]{display:none!important}
+#river-ask::backdrop{background:#09212c63}
 #river-ask *{box-sizing:border-box}
-#river-ask :is(a,button,summary){color:var(--ra-sea);background:transparent;text-decoration:none;cursor:pointer;min-height:42px;border:0;border-radius:8px;margin:0;padding:0;font:600 14px/1.45 system-ui,sans-serif;box-shadow:none}
-#river-ask :is(a,button,summary,input,textarea):focus-visible{outline:3px solid #ce7639;outline-offset:2px}
-#river-ask :is(.ra-head,.ra-links,.ra-actions,.ra-modes){display:flex;align-items:center;gap:10px}
-#river-ask .ra-head{position:sticky;z-index:1;top:0;background:#fcfaf4;justify-content:space-between;padding:12px 0}
-#river-ask h2{font:700 clamp(18px,5vw,23px)/1.5 "Noto Serif SC","Songti SC",SimSun,serif;margin:0;color:var(--ra-ink);outline:0}
-#river-ask .ra-close{font:400 26px/1 system-ui;flex:0 0 42px;border-radius:50%;background:#edf1ea}
-#river-ask .ra-topic{display:flex;gap:10px;background:#e8f0e8;cursor:pointer;border-radius:10px;padding:11px 14px;align-items:flex-start;color:#17574d;font-weight:620}
-#river-ask .ra-topic input{accent-color:var(--ra-sea);margin:4px 0 0;padding:0;width:16px;height:16px;flex-shrink:0;appearance:auto}
-#river-ask .ra-topic small{display:block;white-space:pre-line;max-height:6.5em;overflow:auto;font:400 13px/1.6 system-ui;color:#3c5a54;margin-top:2px}
-#river-ask .ra-label{display:block;font-weight:630;margin:15px 0 6px}
-#river-ask :is(textarea,input[type=url]){width:100%;min-width:0;resize:vertical;display:block;font:400 16px/1.55 system-ui;padding:9px 12px;color:var(--ra-ink);background:white;border:1px solid var(--ra-line);border-radius:9px;margin:0}
-#river-ask input[type=url]{margin-top:9px}
-#river-ask input[aria-invalid=true]{border-color:#a7370a}
-#river-ask .ra-modes{margin:12px 0 15px;gap:5px}
-#river-ask .ra-modes button{flex:1;font-size:14px;background:#f1efe6}
-#river-ask .ra-modes button[aria-pressed=true]{background:#d6eae3;box-shadow:inset 0 0 0 1px #92bdb0}
-#river-ask details{margin:0;padding:0;border:0;border-top:1px solid var(--ra-line)}
-#river-ask summary{display:flex;align-items:center;justify-content:space-between;list-style:none}
+#river-ask :is(.ra-head,.ra-actions,.ra-tools,.ra-links,.ra-modes,.ra-notice){display:flex;align-items:center;gap:10px}
+#river-ask :is(a,button,summary){
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px;
+  color:var(--ra-sea);background:none;border:0;box-shadow:none;cursor:pointer;
+  border-radius:8px;margin:0;padding:0;text-decoration:none;white-space:normal;
+  font:600 14px/1.42 system-ui,sans-serif;letter-spacing:normal;
+}
+#river-ask :is(a,button,summary,input,textarea):focus-visible{outline:2px solid #c15c23;outline-offset:2px}
+#river-ask .ra-head{
+  flex:none;min-height:0;justify-content:space-between;
+  background:none;padding:12px var(--ra-pad) 3px;border:none;margin:0;width:100%;
+}
+#river-ask h2{font:700 clamp(20px,5vw,23px)/1.4 "Noto Serif SC","Songti SC",SimSun,serif;color:var(--ra-ink);margin:0;outline:none;letter-spacing:.025em}
+#river-ask .ra-close{font:400 25px/1 system-ui;width:44px;border-radius:50%;margin-right:-9px;background:#edf2eb}
+#river-ask .ra-main{min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 var(--ra-pad) 4px}
+#river-ask .ra-subject{font:500 14px/1.65 system-ui;color:var(--ra-muted);margin:0 0 13px}
+#river-ask .ra-excerpt{display:block;font:500 15px/1.65 system-ui;background:none;border:0;border-left:3px solid #c67a43;color:var(--ra-ink);padding:0 0 0 10px;margin:6px 0 18px;white-space:pre-line}
+#river-ask .ra-instant{display:block;padding:11px 15px 4px;margin:0 0 18px;border:0;border-radius:11px;background:#eaf2eb}
+#river-ask .ra-note{font:650 12px/1.6 system-ui;color:var(--ra-sea);letter-spacing:.085em}
+#river-ask .ra-hint{width:100%;justify-content:space-between;gap:8px;padding:8px 0;text-align:left;line-height:1.6;font-size:15px;color:var(--ra-ink);border-radius:0}
+#river-ask .ra-hint:not(:first-child){border-top:1px solid #cedfd6}
+#river-ask .ra-hint:after{content:'＋';font-weight:400;font-size:17px;color:var(--ra-sea)}
+#river-ask .ra-hint[aria-expanded=true]{color:var(--ra-sea)}
+#river-ask .ra-hint[aria-expanded=true]:after{content:'−'}
+#river-ask .ra-answer{font-size:15px;line-height:1.8;padding-bottom:15px;color:#203f3b;white-space:pre-line}
+#river-ask .ra-label{display:block;font:620 16px/1.5 system-ui;margin:12px 0 8px}
+#river-ask :is(textarea,input[type=url]){display:block;width:100%;min-width:0;min-height:0;font:400 16px/1.55 system-ui;resize:vertical;padding:10px 12px;background:#fff;color:var(--ra-ink);border:1px solid #adc5ba;border-radius:10px;margin:0}
+#river-ask #ra-question{height:5.2em}
+#river-ask .ra-tools{justify-content:space-between;flex-wrap:wrap;row-gap:0}
+#river-ask .ra-tools :is(.ra-topic,.ra-inspect){font:550 13px/1.5 system-ui;color:var(--ra-sea)}
+#river-ask .ra-topic{display:flex;align-items:center;gap:7px;cursor:pointer;min-height:44px}
+#river-ask .ra-topic input{display:inline-block;appearance:auto;accent-color:var(--ra-sea);margin:0;width:16px;height:16px;min-height:0;padding:0;border:0}
+#river-ask .ra-output{background:#f5f6f0;font-size:14px;min-height:9em;margin-bottom:10px}
+#river-ask .ra-warning:not(:empty){color:#8d4617;font-size:13px;margin:4px 0 10px}
+#river-ask details{margin:0;border:none;border-top:1px solid var(--ra-line);padding:0}
+#river-ask summary{display:flex;justify-content:space-between;list-style:none;color:var(--ra-muted);font:500 14px/1.55 system-ui}
 #river-ask summary::-webkit-details-marker{display:none}
 #river-ask summary:after{content:'＋';font-size:17px}
 #river-ask details[open] summary:after{content:'−'}
-#river-ask details[open]{padding-bottom:12px}
-#river-ask .ra-output{background:#f8f7f2}
-#river-ask .ra-links{gap:24px}
-#river-ask .ra-desc,#river-ask [role=status]{display:block;font-size:13px;line-height:1.65;color:#49605f}
-#river-ask .ra-actions{flex-wrap:wrap;gap:6px 12px;margin-top:14px}
-#river-ask .ra-actions>*{display:inline-flex;align-items:center;justify-content:center;font-size:14px}
-#river-ask .ra-route{flex:1 1 auto;color:white;background:var(--ra-sea);min-height:46px;padding:8px}
-#river-ask .ra-route:hover{background:#164b46}
-#river-ask .ra-copy{padding:0 10px;background:#e8eee8}
-#river-ask .ra-status:not(:empty){margin-top:10px;color:var(--ra-sea)}
-#river-ask textarea.ra-temp{position:fixed;opacity:0;top:0;left:0;width:1px;height:1px;pointer-events:none}
-@media(max-width:390px){
-  #river-ask .ra-actions{gap:5px}
-  #river-ask .ra-actions>*{font-size:13px;padding-inline:5px}
+#river-ask details[open]{padding-bottom:10px}
+#river-ask .ra-modes{margin:2px 0 14px;gap:5px}
+#river-ask .ra-modes button{flex:1;font-size:14px;background:#f0efe7}
+#river-ask .ra-modes button[aria-pressed=true]{background:#d6ebe6;box-shadow:inset 0 0 0 1px #92bdb0}
+#river-ask input[type=url]{margin-top:8px}
+#river-ask input[aria-invalid=true]{border-color:#a13e21}
+#river-ask .ra-links{gap:18px}
+#river-ask .ra-clear:disabled{opacity:.55;cursor:default}
+#river-ask :is(.ra-desc,.ra-config,.ra-notice){font:400 13px/1.5 system-ui;color:var(--ra-muted)}
+#river-ask .ra-bottom{display:block;flex:none;margin:0;padding:12px var(--ra-pad) max(12px,env(safe-area-inset-bottom));min-height:0;width:100%;background:var(--ra-paper);border:0;border-top:1px solid var(--ra-line)}
+#river-ask .ra-route{flex:1;background:var(--ra-sea);color:white;font-size:15px;padding:8px}
+#river-ask .ra-copy{background:#e6efe9;padding-inline:15px}
+#river-ask .ra-notice{justify-content:center;min-height:24px;margin-top:6px}
+#river-ask .ra-open{white-space:nowrap;min-height:34px}
+#river-ask .ra-temp{position:fixed;opacity:0;top:0;left:0;width:1px;height:1px;pointer-events:none}
+@media(hover:hover){
+  #river-ask .ra-route:hover{background:#174642}
+  #river-ask :is(.ra-hint,summary):hover{color:#a44d29}
+}
+@media(max-width:620px){
+  #river-ask{margin:auto 0 0;width:100%;border-radius:22px 22px 0 0;max-height:92vh;max-height:92dvh}
+  #river-ask .ra-head{padding-top:8px}
+}
+@media(max-height:460px){
+  #river-ask{max-height:100vh;max-height:100dvh}
+  #river-ask .ra-head{padding-block:0}
+  #river-ask .ra-bottom{padding-top:5px;padding-bottom:5px}
+  #river-ask .ra-notice{margin-top:2px}
+  #river-ask #ra-question{height:4.5em}
 }
 @media(prefers-reduced-motion:no-preference){
-  #river-ask[open]{animation:ra-arrive .24s cubic-bezier(.21,.8,.31,1.03)}
-  @keyframes ra-arrive{from{opacity:0;transform:translateY(12px)}}
+  #river-ask[open]{animation:ra-arrive .27s cubic-bezier(.18,.85,.26,1)}
+  #river-ask .ra-answer:not([hidden]){animation:ra-answer .2s ease-out}
+  #river-ask :is(.ra-copy,.ra-route):active{transform:scale(.98)}
+  @keyframes ra-arrive{from{opacity:0;transform:translateY(24px)}}
+  @keyframes ra-answer{from{opacity:0;transform:translateY(4px)}}
 }
