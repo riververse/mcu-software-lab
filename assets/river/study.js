@@ -215,7 +215,15 @@
       reset.onclick=()=>{if(reset.textContent==='确认删除')change(null,{confirmed:true});else{
         reset.textContent='确认删除';msg.textContent='将同时清除本条自评、疑问及实践记录。';
       }};
-      actions.append(submit,append,reset);edit.replaceChildren(qLabel,follow,aLabel,hint,actions);
+      actions.append(submit,append);
+      // 只在读者点击后带入问题和追问，答案与实践记录不加入提问草稿。
+      if(window.RiverAsk){
+        const chat=el('button','问 GPT');chat.type='button';
+        chat.onclick=()=>window.RiverAsk.open({title:item.title,section:'学习疑问',
+          question:[q.value.trim(),follow.hidden?'':extra.value.trim()].filter(Boolean).join('\n')});
+        actions.append(chat);
+      }
+      actions.append(reset);edit.replaceChildren(qLabel,follow,aLabel,hint,actions);
       edit.hidden=false;msg.textContent='';label();q.focus({preventScroll:true});
     }
     function openPractice(){

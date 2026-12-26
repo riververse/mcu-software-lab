@@ -262,7 +262,30 @@
     toc.setAttribute('aria-label','本文目录');
     progress.setAttribute('aria-hidden','true');
     menu.append(summary,toc);
-    rail.append(back,menu,progress);
+    rail.append(back);
+    if(window.RiverAsk){
+      const ask=el('button','rr-ask','问 GPT');
+      ask.onclick=()=>{
+        menu.open=false;
+        // 手机上一屏可能横跨两节。刚刚操作且仍可见的实验优先于页顶的书签。
+        const visible=chapters.find(c=>{
+          const box=c.block.querySelector('[data-readout]');
+          if(!box)return false;
+          const rect=box.getBoundingClientRect();
+          return rect.bottom>rail.offsetHeight+48 && rect.top<innerHeight-60;
+        });
+        const activeSection=visible||here;
+        const section=article.sections.find(s=>s.id===activeSection?.id);
+        // 只带公开场景与主动切换的演示参数，排除笔记、书签以及独立题的答案。
+        const example=activeSection?.block.querySelector('[data-readout]')?.dataset.readout;
+        const context=activeSection?.id==='workshop'
+          ?[window.RiverWorkshops[article.id].intro,example].join('\n')
+          :example||activeSection?.block.querySelector('.rr-prose p')?.textContent||article.summary;
+        window.RiverAsk.open({title:article.title,section:section?.title||'开场',context});
+      };
+      rail.append(ask);
+    }
+    rail.append(menu,progress);
     const head = el('div','rr-heading'), title = el('h1','',article.title);
     title.id = 'rr-title';
     title.tabIndex = -1;
@@ -288,6 +311,14 @@
       const copy = el('div','rr-prose');
       // 仅作者静态正文含原始 HTML。标题、状态和所有用户输入均不经此入口。
       copy.innerHTML = section.html;
+      // 开场只给出问题和对象，课前图不含答案。每次离开文章会释放图上的动画。
+      if(section.id==='scene' && article.id.startsWith('course-') && window.RiverSketch){
+        const sketch=el('div','rw-opening');
+        copy.prepend(sketch);
+        window.RiverSketch.mount(sketch,article.id.slice(7));
+      }
+      if(section.id==='workshop')window.RiverWorkshop.build(copy.querySelector('.rw-content'),article.id);
+      if(section.id==='travel')window.RiverTravel?.mount(copy);
       codeTools(copy);
       block.append(copy);
       body.append(block);

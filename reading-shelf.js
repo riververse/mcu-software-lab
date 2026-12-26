@@ -6,7 +6,7 @@
   const desk = document.getElementById('desk');
   const numbering = n => String(n).padStart(2,'0');
   const articleHref = a => '#read-' + a.id;
-  const topic = {id:'columns', query:'', target:''};
+  const topic = {id:'columns', query:'', target:'', detailed:false};
   const siteTitle = 'MCU 软件技术探索实验室';
   const home = hash => state.homeHref(hash);
   const el = (tag,cls,label) => {
@@ -50,6 +50,170 @@
       part.isWordLike && part.segment.length<=8 ? el('span','rs-word',part.segment) : part.segment));
     return h;
   }
+  // 三个观察点都取自专栏里的合成记录。图按事件切换，只有调度图按耗时比例绘制。
+  // 这里不调用阅读状态接口，翻看图解不会推进正文进度。
+  const mint = '#84f5d6', apricot = '#ffbf7c', ghost = '#99bac6';
+  const label = (x,y,t,size=16,c='#f0f9f9') =>
+    `<text x="${x}" y="${y}" font-size="${size}" fill="${c}" text-anchor="middle">${t}</text>`;
+  const trace = (d,c=mint) =>
+    `<path d="${d}" stroke="${c}" opacity=".27" fill="none" stroke-width="2"/>
+    <path class="rs-packet" d="${d}" stroke="${c}" fill="none" stroke-width="3" pathLength="100" stroke-dasharray="12 88" stroke-linecap="round"/>`;
+  const repeat = (n,f) => Array.from({length:n},(_,i)=>f(i)).join('');
+  function thermometer(step) {
+    const arrived = step>0, valid = step===2, c = valid?mint:apricot;
+    // 接收区与对上层公开的样本是两块存储。两者用两段传输线区分，
+    // 不能让光点越过尚未放行的检查点，造成上层已经读到新值的错觉。
+    return `
+      <path d="M42 63V33a8 8 0 0 1 16 0v30a17 17 0 1 1-16 0" fill="#142c3f" stroke="${mint}" stroke-width="2"/>
+      <path d="M50 46V78" stroke="${mint}" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="78" r="10" fill="${mint}"/>
+      <path d="M67 33h9m-9 8h6m-6 8h9" stroke="${ghost}"/>
+      ${arrived? `<path d="M74 77H95L111 61H148" stroke="${mint}" opacity=".65" stroke-width="2" fill="none"/>`:trace('M74 77H95L111 61H148')}
+      ${repeat(7,i=>`<path d="M${157+10*i} 33v-8m0 64v8" stroke="${arrived?mint:ghost}" stroke-width="3"/>`)}
+      <rect class="${arrived&&!valid?'rs-lit':''}" x="145" y="33" width="84" height="56" rx="6" fill="#103a45" stroke="${arrived?mint:ghost}" stroke-width="1.6"/>
+      ${label(187,69,arrived?'00 ED':'– –',21,arrived?mint:ghost)}
+      ${valid ? trace('M229 61H299') : `<path d="M229 61H299" stroke="${ghost}" stroke-dasharray="4 4"/>`}
+      <circle cx="264" cy="61" r="10" fill="#0d2737" stroke="${c}"/>
+      <path d="${valid?'M259 61l4 4 6-8':'M260 61h8'}" fill="none" stroke="${c}" stroke-width="2.5"/>
+      <rect x="299" y="26" width="106" height="70" rx="6" stroke="${c}" stroke-width="1.5" fill="#081e2f"/>
+      ${label(352,56,valid?'23.7 ℃':'19.0 ℃',24,c)}${label(352,81,valid?'第 42 次':'第 41 次',15,c)}
+      ${label(50,125,'温度探头')}${label(187,125,'接收区 / 字节')}${label(352,125,'上层读数')}`;
+  }
+  function buffer(step) {
+    const ready = step===2;
+    return `${label(70,23,'发出取消')}${label(210,23,'旧传输写入')}${label(350,23,'平台归还')}
+      <path d="M70 49H350" stroke="${ghost}" stroke-width="2"/>
+      ${trace('M70 49H'+[71,210,350][step],ready?mint:apricot)}
+      ${repeat(3,i=>`<circle cx="${70+i*140}" cy="49" r="4" fill="${i>step?ghost:i===2?mint:apricot}"/>`)}
+      <circle data-move="phase" cx="${70+step*140}" cy="49" r="8" fill="${ready?mint:apricot}"/>
+      ${repeat(16,i=>`<rect x="${44+i*21}" y="77" width="17" height="21" rx="2" fill="${ready?mint:apricot}" opacity="${step===0 ? .5 : .97}"/>`)}
+      ${label(210,125,ready?'接收区已归还，可交给 #43':'接收区仍由 #42 占用',17,ready?mint:apricot)}`;
+  }
+  function bytes(step) {
+    const wrong = step===1, swapped = step===2;
+    const pair = step ? ['A4','01'] : ['01','A4'];
+    const output = wrong ? '41,985' : '420';
+    return `${label(55,22,'接收顺序')}${label(207,22,'字节权重')}${label(353,22,'光照 / lx')}
+      ${repeat(2,i=>{
+        const y=55+i*54, end=swapped?164-y:y, c=pair[i]==='01'?mint:apricot;
+        return `<rect x="25" y="${y-19}" width="60" height="38" rx="5" stroke="${c}" fill="#082433"/>
+          ${label(55,y+7,pair[i],21,c)}${trace('M85 '+y+'C140 '+y+' 136 '+end+' 173 '+end,c)}
+          ${label(209,end+6,end===55?'× 256':'× 1',18,c)}
+          <path d="M245 ${end}C270 ${end} 267 82 291 82" fill="none" stroke="${c}" stroke-width="1.5"/>`;
+      })}${label(348,91,output,29,wrong?apricot:mint)}`;
+  }
+  function clock(step) {
+    const x = 88+step*122, ok = step<2, c = ok?mint:apricot;
+    return `<path d="M27 70H210" stroke="${mint}" stroke-width="5"/><path d="M210 70H393" stroke="${apricot}" stroke-width="5"/>
+      ${repeat(29,i=>`<path d="M${39.2+i*12.2} 79v${(i+1)%5===0?14:7}" stroke="${ghost}"/>`)}
+      ${label(90,117,'允许发布',16,mint)}${label(333,117,'超时丢弃',16,apricot)}
+      <path d="M210 54V132" stroke="${ghost}" stroke-dasharray="4 4"/>
+      <g data-move="reading"><path d="M${x-6} 42l6 9 6-9z" fill="${c}"/><circle cx="${x}" cy="70" r="8" stroke="${c}" stroke-width="3" fill="#112b3b"/>
+      ${label(x,32,(99+step)+' μs',23,c)}</g>`;
+  }
+  function queue(step) {
+    const kept = [60,100,70][step], lost = step===1;
+    return `${label(180,24,'已用 '+kept+' / 100 个槽',18,mint)}
+      ${repeat(120,i=>`<rect x="${24+15*(i%20)}" y="${39+14*Math.floor(i/20)}" width="11" height="10" rx="1.5" fill="${i<kept?mint:i>=100&&lost?apricot:ghost}" opacity="${i<kept||i>=100&&lost?1:i>=100?0:.23}"/>`)}
+      <path d="M18 106H325" stroke="${ghost}" stroke-dasharray="3 4"/>
+      ${label(370,80,'容量',16,ghost)}${label(370,101,'100',19,ghost)}
+      ${lost?label(370,128,'拒绝 20',16,apricot):''}`;
+  }
+  function schedule(step) {
+    const segments = step===0?[['日志',40,ghost],['标定',20,apricot],['控制',30,mint]]:
+      [['标定',step===1?20:40,apricot],['控制',30,mint],['日志',40,ghost]];
+    let start = 0, end = 0;
+    const bars = segments.map(([name,length,color])=>{
+      const x=36+start*3.25,w=length*3.25;
+      start+=length;
+      if(name==='控制')end=start;
+      return `<g data-move="${name}"><rect x="${x}" y="36" width="${w-2}" height="62" rx="3" fill="${color}"/>${label(x+w/2,62,name,16,'#092233')}${label(x+w/2,84,length,17,'#092233')}</g>`;
+    }).join('');
+    return `${label(231,21,'截止 60 μs',16,apricot)}${bars}
+      <path d="M231 29V100" stroke="#fff" stroke-dasharray="4 4" stroke-width="2"/>
+      ${label(210,125,'控制完成于 '+end+' μs',18,end<=60?mint:apricot)}`;
+  }
+  const previews = {
+    async:['第 42 次请求',thermometer,1,['0 μs','80 μs','85 μs'],
+      ['提交成功。总线还在传输，上层只能读到第 41 次的值。','收到的两个字节 00 ED 已能换算出 23.7 ℃。检查还没结束，上层仍读到 19.0 ℃。','长度、状态和请求号都检查通过。第 42 次的 23.7 ℃ 现在才能用。']],
+    contract:['第 43 次能复用接收区吗？',buffer,0,['101 μs','112 μs','117 μs'],
+      ['业务已经超时。取消请求还没得到确认，先别复用这块内存。','第 42 次的字节这时才写进来。过早复用会让新旧数据互相覆盖。','平台确认不会再写。业务放弃和内存归还相差 16 μs。']],
+    bridge:['从字节到光照',bytes,1,['平台 A','直接换 B','适配 B'],
+      ['01 在前，A4 在后。按高位在前拼接，1 × 256 + 164 = 420。','B 把低字节放在前面。照旧拼接得到 164 × 256 + 1 = 41,985。','平台层先统一字节顺序，光照驱动仍按 420 处理。']],
+    inject:['截止时间放大图',clock,1,['99 μs','100 μs','101 μs'],
+      ['只让测试时钟走到 99 μs。距离上限还有 1 μs，结果有效。','刚好 100 μs 仍然有效。把判断误写成大于等于就会拒收。','再走 1 μs。即使数据正确，驱动也应该保留上次的有效值。']],
+    capacity:['第三轮 · 每批 60 份',queue,1,['到达前','整批到达','处理后'],
+      ['原有 60 份，空着 40 个槽。下一批一次要放进 60 份。','只能接收 40 份，拒绝 20 份。要全部接住，容量至少得有 120。','随后才处理 30 份。空出来的 30 个槽，救不回刚才拒掉的 20 份。']],
+    priority:['单核上的执行顺序',schedule,0,['普通锁','优先级继承','持锁加倍'],
+      ['日志先跑 40 μs，标定持锁还要 20 μs。控制直到截止时才开始算。','标定继承控制的优先级，日志排在控制后面。控制在 50 μs 就完成了。','继承仍开启，标定剩余耗时增至 40 μs。就算移走日志也会迟到。']]
+  };
+
+  /** 按原始 SVG 坐标追踪同一任务或游标。切换时让读者看到哪段工作被挪后。
+   * 连续选择时只保留当前图，过渡只作视觉提示，不参与判定。 */
+  function plot(chart,svg){
+    const previous = new Map();
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      for(const part of chart.querySelectorAll('[data-move]'))previous.set(part.dataset.move,part.getBBox().x);
+    }
+    chart.innerHTML=`<svg aria-hidden="true" viewBox="0 0 420 138">${svg}</svg>`;
+    if(!previous.size)return;
+    for(const part of chart.querySelectorAll('[data-move]')){
+      const delta = previous.get(part.dataset.move) - part.getBBox().x;
+      if(!delta)continue;
+      const lift = part.dataset.move==='日志'?-22:0;
+      part.animate?.([
+        {transform:'translateX('+delta+'px)'},
+        {transform:'translate('+delta*.55+'px,'+lift+'px)'},
+        {transform:'translate(0,0)'}
+      ],{duration:425,easing:'cubic-bezier(.22,.8,.25,1)'});
+    }
+  }
+
+  // 短篇预演共享正文的输入与计算，避免首页和正文给出不同结论。
+  // 工作坊的标题、结果、变量均按纯文本插入。只有上方固定的六幅原创图使用 SVG 模板。
+  function experimentPeek(item) {
+    const column = previews[item.id], model = window.RiverWorkshops?.[item.id];
+    if(!column && !(model && window.RiverWorkshop?.mount))return null;
+    const box = el('figure','rs-scope');
+    const head = el('figcaption','rs-panel-title');
+    if(!column){
+      box.classList.add('rs-method');
+      const host = el('div');
+      head.append(el('strong','',model.title));
+      box.append(head,host);
+      window.RiverWorkshop.mount(host,item.id,true);
+      return box;
+    }
+    const chart = el('div','rs-diagram');
+    const keys = el('div','rs-keys');
+    const note = el('p','rs-note');
+    const [name,draw,selected,choices,notes] = column;
+    head.append(el('strong','',name),el('span','','模拟'));
+    note.setAttribute('role','status');
+    keys.setAttribute('role','group');
+    keys.setAttribute('aria-label','切换观察条件');
+    const buttons = choices.map((value,i)=>button('',value,()=>show(i)));
+    keys.append(...buttons);
+    let current = -1;
+    keys.addEventListener('keydown',e=>{
+      const n = buttons.length;
+      const i = ({ArrowRight:(current+1)%n,ArrowLeft:(current+n-1)%n,Home:0,End:n-1})[e.key];
+      if(!Number.isInteger(i))return;
+      e.preventDefault();
+      show(i);
+      buttons[i].focus({preventScroll:true});
+    });
+    function show(i) {
+      if(current===i)return;
+      current=i;
+      buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+      plot(chart,draw(i));
+      note.textContent=notes[i];
+    }
+    box.append(head,chart,keys,note);
+    show(selected);
+    return box;
+  }
+
   /** 目录展示已经在读的内容。没有可靠记录时只展示专题导读，
    * 不从本地推荐历史倒推出用户读过哪篇，也不在站内运行第二次选题。 */
   function lead() {
@@ -72,9 +236,9 @@
     actions.append(open,el('span','rs-time','阅读约 '+rowTime(item)));
     if(item.lab) actions.append(link('rs-fast',lab(item) ? '实验'+(item.labMins?'约 '+item.labMins+' 分钟':'')+' ↗' : '配套案例 ↗',item.lab));
     intro.append(actions);
-    const outline = el('nav','rs-outline');
+    const outline = el('details','rs-outline');
     outline.setAttribute('aria-label','直达本文小节');
-    outline.append(el('strong','','本篇小节'));
+    outline.append(el('summary','','本篇小节 · '+item.sections.length));
     const steps = el('ol','rs-steps');
     item.sections.forEach((step,i) => {
       const line = el('li');
@@ -85,7 +249,16 @@
       steps.append(line);
     });
     outline.append(steps);
-    deck.append(intro,outline);
+    const peek = experimentPeek(item);
+    deck.append(intro);
+    if(peek) {
+      intro.append(outline);
+      deck.append(peek);
+    }else{
+      // 旧的离线副本可能还没有配套示教，保留原先的直达入口。
+      outline.open = true;
+      deck.append(outline);
+    }
     return deck;
   }
 
@@ -105,6 +278,7 @@
     if(r.status === 'reading' || r.status === 'read') info.append(el('span','rs-progress',r.status === 'read'?'已读':'在读'));
     info.append(el('span','',rowTime(a)));
     if(lab(a)) info.append(link('rs-fast','进实验 ↗',a.lab));
+    else if(window.RiverWorkshops?.[a.id])info.append(link('rs-direct','动手推演 ↗',articleHref(a)+'--workshop'));
     return row(search?a.kind:a.topic,articleHref(a),a.title,a.summary,info);
   }
   function caseRow(g) {
@@ -153,7 +327,11 @@
       bar.append(b);
       return b;
     });
-    choices.append(bar,count);
+    const mode = button('rs-mode','',()=>{
+      topic.detailed=!topic.detailed;
+      paint();
+    });
+    choices.append(bar,count,mode);
     function reset() {
       topic.query = search.value = '';
       paint();
@@ -190,7 +368,18 @@
         const items = topic.id==='columns'?columns:index.items.filter(a=>!topic.target||topic.target===a.topic);
         entries.push(...items.map(a=>articleRow(a,false)));
       }
-      count.textContent = query ? '全站找到 '+entries.length+' 项' : entries.length+' 项';
+      // 默认只呈现目录。搜索时保留上下文供辨认，避免重复一遍上方专栏摘要。
+      count.hidden = !query;
+      count.textContent = query ? '找到 '+entries.length+' 项' : '';
+      mode.hidden = !!query;
+      mode.textContent = topic.detailed?'收起摘要':'展开摘要';
+      mode.setAttribute('aria-expanded',String(topic.detailed));
+      result.classList.toggle('rs-compact',!query&&!topic.detailed);
+      result.classList.toggle('rs-columns',!query&&topic.id==='columns');
+      if(!query&&topic.id==='columns')entries.forEach((entry,i)=>{
+        const kind=entry.querySelector('.rs-kind');
+        kind.prepend(el('span','rs-number',numbering(i+1)));
+      });
       result.replaceChildren(...entries);
       if(!entries.length) {
         const blank = el('div','rs-blank');

@@ -216,8 +216,8 @@
   /** 从旧方法按需构造正文。第一次打开文章时组装，目录和搜索不用预渲染 117 份代码。 */
   function sectionsFor(n, x) {
     const body = [
-      {id:'scene', title:'', html:para(x.problem) + para(x.principle)},
-      {id:'example', title:x.language, html:code(x.code) + para(x.example)},
+      {id:'scene', title:'', html:para(x.problem)},
+      {id:'example', title:x.language, html:para(x.principle) + code(x.code) + para(x.example)},
       {id:'test', title:'换个条件验证', html:para(x.check)},
       {id:'transfer', title:'迁移到工程', html:para(x.transfer)}
     ];
@@ -259,10 +259,11 @@
     const art = {...a, aliases, caseKey:g?.key || null, caseTitle:g?.title || '', href:'#read-'+a.id};
     if (x && a.kind === '知识短条') {
       let built;
-      Object.defineProperty(art,'sections',{enumerable:true, get() {
+      Object.defineProperty(art,'sections',{configurable:true, enumerable:true, get() {
         return built ||= sectionsFor(a.method,x);
       }});
     }
+    window.RiverWorkshop?.extend(art);
     articles.set(art.id,art);
     if (a.method) legacy.set('#way-'+a.method,art);
   }

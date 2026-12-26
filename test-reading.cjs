@@ -12,7 +12,9 @@ function run(context, file) {
   vm.runInContext(code, context, {filename:file});
 }
 for (const file of ['methods-data.js','method-path.js','method-answers.js',
-  'read-ab.js','read-cd.js','read-ef.js','reading-index.js']) run(scope, file);
+  'read-ab.js','read-cd.js','read-ef.js',
+  ...Array.from({length:12},(_,i)=>'workshop-s'+String(i+1).padStart(2,'0')+'.js'),
+  'workshops.js','reading-index.js']) run(scope, file);
 const {RiverReadingIndex:index, RiverMethodPath:catalog} = scope;
 const stories = ['async','contract','bridge','inject','capacity','priority'];
 const labs = ['#way-111','#way-105','#way-111','#way-103','#way-507','#cs-priority'];
@@ -61,7 +63,16 @@ for (const a of index.items) {
     assert.match(url,/^https:\/\//);
   }
   const n = stories.indexOf(a.id);
-  if (n<0) continue;
+  if (n<0) {
+    const w=scope.RiverWorkshops[a.id];
+    assert.ok(w&&anchors.has('workshop')&&a.quiz?.feedback[a.quiz.correct],a.id);
+    assert.ok(w.steps.length>=2 && w.steps[w.initial]!=null,a.id);
+    for(const x of w.steps){
+      const row=w.draw(x);
+      assert.ok(row.label&&row.math&&row.explain&&row.lines.length,a.id);
+    }
+    continue;
+  }
   assert.equal(a.lab,labs[n]);
   assert.equal(a.next,stories[n+1] || '#proof-rta');
   assert.ok(a.reason.trim() && a.labMins>0);

@@ -4,6 +4,8 @@
 
 ## 软件专栏与知识目录
 
+打开[单一职责的计费实验](https://riververse.github.io/mcu-software-lab/#read-method-101--workshop)，只改预览规则，核对账单有没有跟着变。117 篇方法选读都可以切换条件、查看推导并做变式自测。读本上方的“问 GPT”会准备可预览的提问，原对话地址可选填，仅保存在当前浏览器。打开后由读者粘贴发送。
+
 [从一次读取开始](https://riververse.github.io/mcu-software-lab/#read-async)，顺着传感器换板的例子读完提交与发布、接口契约、桥接和依赖注入。另两篇专栏讲队列容量估算与优先级继承。完整实验、自测、原始资料和反馈都在文末，可以先读完再决定是否动手。
 
 [知识目录](https://riververse.github.io/mcu-software-lab/#home)含 6 篇专栏和 117 篇知识短条。保留 121 个原方法、48 组案例、16 讲软件原理、5 个系统推演与 9 个工程专题。可按知识名、原问题、组号或英文缩写检索。想直接调试时，从搜索结果进实验，或使用原书签，如 [#way-111](https://riververse.github.io/mcu-software-lab/#way-111)。文章用 `#read-文章编号` 定位，指定小节时追加 `--小节编号`。
